@@ -4,19 +4,21 @@
   const root=document.documentElement;
   root.classList.remove('ink-pending');root.classList.add('has-living-collage');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const fullDemo=new URLSearchParams(location.search).get('full-motion')==='1';
+  // Full motion for every visitor (user decision 2026-12-01); ?full-motion=0 turns it off for a check.
+  const motionOff=new URLSearchParams(location.search).get('full-motion')==='0';
+  const fullDemo=!motionOff;
   root.classList.toggle('is-motion-demo',fullDemo);
   const allowsMotion=()=>window.NyalaExperience?window.NyalaExperience.allowsMotion():fullDemo||!reduced.matches;
   const shared=window.NyalaMotion ||= {};
   const controller=shared.livingCollage={ready:false,allowsMotion};
   const {gsap,ScrollTrigger}=window;
 
-  // A full-motion test link is local to this visit; it never changes system preferences.
-  if(fullDemo)document.querySelectorAll('a[href]').forEach(a=>{
+  // A motion-off check carries over to the other pages for this visit; it never changes system preferences.
+  if(motionOff)document.querySelectorAll('a[href]').forEach(a=>{
     if(a.getAttribute('href').startsWith('#'))return;
     const url=new URL(a.href,location.href);
     if(url.origin!==location.origin||!/(?:\/|\/(?:index|book|contact|reviews)\.html)$/.test(url.pathname))return;
-    url.searchParams.set('full-motion','1');a.href=url.href;
+    url.searchParams.set('full-motion','0');a.href=url.href;
   });
 
   // The most visible background is the only one decoding. Still posters serve reduced motion, except the landing

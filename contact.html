@@ -24,13 +24,13 @@
 <link rel="stylesheet" href="css/style.css?v=20261201-seo">
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
-<script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')==='1')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
+<script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
 <!-- GSAP 3.15.1 (GreenSock standard no-charge licence) and Lenis 1.3.27 (MIT), kept in js/vendor -->
 <script src="js/vendor/gsap.min.js" defer></script>
 <script src="js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/motion.js?v=20261201-main" defer></script>
-<script src="js/living-collage.js?v=20261201-main" defer></script>
+<script src="js/living-collage.js?v=20261201-full-motion" defer></script>
 <script src="js/contact.js?v=20261128-living-collage" defer></script>
 <script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 </head>
