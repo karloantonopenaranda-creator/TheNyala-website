@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600" viewBox="0 0 420 600">
+  <title>Soft localized displacement for the original cocoon engraving</title>
+  <!-- Neutral gray leaves the print still. Opposing soft lobes create pressure
+       within the shell while the attachment and twig remain undeformed. -->
+  <defs>
+    <radialGradient id="left-pressure"><stop stop-color="#ff6b80"/><stop offset="1" stop-color="#808080"/></radialGradient>
+    <radialGradient id="right-pressure"><stop stop-color="#008f80"/><stop offset="1" stop-color="#808080"/></radialGradient>
+  </defs>
+  <rect width="420" height="600" fill="#808080"/>
+  <ellipse cx="95" cy="365" rx="108" ry="164" fill="url(#left-pressure)"/>
+  <ellipse cx="295" cy="305" rx="96" ry="155" fill="url(#right-pressure)"/>
+</svg>

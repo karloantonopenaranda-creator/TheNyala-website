@@ -1,0 +1,22 @@
+# TheNyala: search engines and AI crawlers are welcome on the site's pages.
+# Kept out: the parked October draft (placeholder prices, bio and reviews) and the project's internal notes and tools.
+# Note: on the github.io project address, search engines only read robots.txt at the account root
+# (karloantonopenaranda-creator.github.io/robots.txt), so this file takes effect once the site has its own domain.
+# Until then the parked pages carry noindex tags, and the sitemap is submitted in Google Search Console directly.
+# When the site moves to its own domain, update the Sitemap line.
+User-agent: *
+Allow: /
+Disallow: /TheNyala-website/_parked/
+Disallow: /TheNyala-website/tools/
+Disallow: /TheNyala-website/.impeccable/
+Disallow: /TheNyala-website/README.md
+Disallow: /TheNyala-website/DESIGN.md
+Disallow: /TheNyala-website/PRODUCT.md
+Disallow: /_parked/
+Disallow: /tools/
+Disallow: /.impeccable/
+Disallow: /README.md
+Disallow: /DESIGN.md
+Disallow: /PRODUCT.md
+
+Sitemap: https://karloantonopenaranda-creator.github.io/TheNyala-website/sitemap.xml

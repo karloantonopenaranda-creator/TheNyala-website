@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+html, body { width: 2048px; height: 1152px; margin: 0; overflow: hidden; }
+body { position: relative; background: #edeae0 url('../assets/collage/paper.webp') repeat; background-size: 400px 400px; }
+.wash { position: absolute; width: 920px; left: 560px; top: -210px; opacity: .53; mix-blend-mode: multiply; }
+.ring { position: absolute; width: 1120px; left: -580px; top: 490px; opacity: .41; mix-blend-mode: multiply; transform: rotate(-23deg); }
+.ring--low { width: 1260px; left: 440px; top: 670px; opacity: .29; transform: rotate(12deg); }
+.splash { position: absolute; width: 540px; right: -125px; bottom: -100px; opacity: .5; mix-blend-mode: multiply; transform: rotate(165deg); }
+svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+<img class="wash" src="../assets/collage/wash.webp" alt="">
+<img class="ring" src="../assets/collage/ring.webp" alt="">
+<img class="ring ring--low" src="../assets/collage/ring.webp" alt="">
+<img class="splash" src="../assets/collage/splash.webp" alt="">
+<svg viewBox="0 0 2048 1152" aria-hidden="true">
+  <g fill="none" stroke="#6e1f12" stroke-width="2.1" opacity=".28">
+    <path d="M-110 1060 C 148 786, 276 740, 472 715 S 915 780, 1085 563 S 1374 315, 1628 300 S 1970 370, 2185 96" stroke-dasharray="3 15" stroke-linecap="round"/>
+    <path d="M-235 187 C 100 286, 280 232, 465 74" stroke-width="1.3"/>
+    <path d="M1515 1125 C 1770 990, 1940 790, 2195 712" stroke-width="1.3"/>
+    <circle cx="-72" cy="835" r="435" stroke-width="1.4"/>
+    <circle cx="2055" cy="142" r="485" stroke-width="1.4"/>
+  </g>
+  <g fill="#6e1f12" opacity=".21">
+    <circle cx="86" cy="948" r="5"/><circle cx="366" cy="735" r="4"/><circle cx="866" cy="710" r="4"/>
+    <circle cx="1490" cy="314" r="4"/><circle cx="1890" cy="316" r="5"/>
+  </g>
+</svg>
+</html>

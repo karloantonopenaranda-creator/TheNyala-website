@@ -3,38 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TheNyala — Tarot & Astrology</title>
-<meta name="description" content="One-to-one tarot and birth-chart readings, as a PDF with an audio recording or live by video call, to help you understand your patterns, choose your next step and move with your timing.">
+<title>Online Tarot &amp; Birth Chart Readings — TheNyala</title>
+<meta name="description" content="One-to-one tarot and birth chart readings, prepared from your questions and delivered as a PDF with an audio recording or live by video call.">
+<!-- Search and sharing (SEO audit 2026-12-01). The absolute addresses use the GitHub Pages address; when the site
+     moves to its own domain, replace https://karloantonopenaranda-creator.github.io/TheNyala-website/ in every page,
+     sitemap.xml and robots.txt. -->
+<link rel="canonical" href="https://karloantonopenaranda-creator.github.io/TheNyala-website/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TheNyala">
+<meta property="og:title" content="TheNyala — Online Tarot &amp; Birth Chart Readings">
+<meta property="og:description" content="One-to-one tarot and birth chart readings, prepared from your questions and delivered as a PDF with an audio recording or live by video call.">
+<meta property="og:url" content="https://karloantonopenaranda-creator.github.io/TheNyala-website/">
+<meta property="og:image" content="https://karloantonopenaranda-creator.github.io/TheNyala-website/assets/social/thenyala-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nyala, horned and holding a red heart, drawn over a Vitruvian figure on coffee-stained paper">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#organization",
+      "name": "TheNyala",
+      "url": "https://karloantonopenaranda-creator.github.io/TheNyala-website/",
+      "logo": "https://karloantonopenaranda-creator.github.io/TheNyala-website/assets/logo.png",
+      "description": "One-to-one tarot and birth chart readings, prepared from what each client shares and delivered as a PDF with an audio recording or live by video call.",
+      "contactPoint": { "@type": "ContactPoint", "contactType": "customer support", "url": "https://karloantonopenaranda-creator.github.io/TheNyala-website/contact.html" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#website",
+      "name": "TheNyala",
+      "url": "https://karloantonopenaranda-creator.github.io/TheNyala-website/",
+      "publisher": { "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#organization" }
+    },
+    {
+      "@type": "Service",
+      "name": "Digital Tarot Reading",
+      "serviceType": "Tarot reading",
+      "description": "For a clear look at the questions on your mind right now: one or three questions, written up as a PDF with an audio recording, or a live 30-minute session by video call.",
+      "provider": { "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#organization" },
+      "url": "https://karloantonopenaranda-creator.github.io/TheNyala-website/book.html?reading=tarot"
+    },
+    {
+      "@type": "Service",
+      "name": "Birth Chart Reading",
+      "serviceType": "Astrology birth chart reading",
+      "description": "For understanding your patterns, your strengths and your timing: your birth chart read for you from your date, time and place of birth, as a PDF with an audio recording.",
+      "provider": { "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#organization" },
+      "url": "https://karloantonopenaranda-creator.github.io/TheNyala-website/book.html?reading=chart"
+    },
+    {
+      "@type": "Service",
+      "name": "Birth Chart + Tarot Reading",
+      "serviceType": "Astrology and tarot reading",
+      "description": "For the whole picture: your birth chart and the cards read together in a live session of 60 to 70 minutes by video call.",
+      "provider": { "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#organization" },
+      "url": "https://karloantonopenaranda-creator.github.io/TheNyala-website/book.html?reading=combo"
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="preload" as="image" href="assets/Background/The%20Nyla%20x%20Vitruvian%20Man.png">
-<link rel="preload" as="font" type="font/ttf" href="assets/fonts/Anaktoria.ttf" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="assets/Background/the-nyala-collage.webp">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261201-seo">
+<link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="prefetch" href="book.html">
-<!-- Before the first paint: hold back the pieces the pen will write (css "Scroll writing"), and, if we came from the
-     booking page, open under the paper sheet that will lift away (css "Page sheet"). -->
-<script>document.documentElement.classList.add('ink-pending');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
+<!-- Activate Living Collage and the paper crossfade when returning from another page. Content is visible by default. -->
+<script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')==='1')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
 <!-- GSAP 3.15.1 with ScrollTrigger (GreenSock standard no-charge licence) and Lenis 1.3.27 (MIT), kept in js/vendor -->
 <script src="js/vendor/gsap.min.js" defer></script>
 <script src="js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/ink.js" defer></script>
-<script src="js/motion.js" defer></script>
-<script src="js/paper-symbols.js" defer></script>
-<script src="js/hero-video.js" defer></script>
-<script src="js/section-transitions.js" defer></script>
-<script src="js/review-stories.js" defer></script>
+<script src="js/motion.js?v=20261129-flourish-hover" defer></script>
+<script src="js/guestbook.js?v=20261128-reviews-cover-2" defer></script>
+<script src="js/living-collage.js?v=20261130-hero-always-plays" defer></script>
+<script src="js/caterpillar.js?v=20261128-caterpillar-crawl" defer></script>
+<script src="js/cocoon.js?v=20261128-cocoon-stir" defer></script>
+<script src="js/butterfly.js?v=20261128-butterfly-flap" defer></script>
+<script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 
 </head>
 <body>
 
+<!-- Selected Fine flourish button: tint the client's original frame over a transparent center. -->
+<svg class="button-filter-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+  <filter id="button-rust-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#6e1f12"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-cream-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#f6f0e6"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-deep-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#2a0c07"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-light-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#fffaf0"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+</defs></svg>
+
 <header class="home-header">
-  <!-- Daily Card remains a placeholder until its section is ready. -->
   <nav class="nav home-nav" aria-label="Primary">
     <a href="#readings">Readings</a>
-    <a href="#" aria-disabled="true">Daily Card</a>
     <a href="#reviews">Reviews</a>
   </nav>
 </header>
@@ -48,11 +116,12 @@
   </nav>
 </div>
 
-<!-- The collage belongs only to the hero; readings retain the terracotta paper. -->
+<!-- The collage video belongs to the hero; the sections below are laid on the collage's own paper. -->
 <main>
   <section class="hero hero--collage" id="top" aria-labelledby="hero-title">
-    <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" poster="assets/Background/The%20Nyla%20x%20Vitruvian%20Man.png">
-      <source src="assets/Background/nyala-hero.mp4?v=2" type="video/mp4">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" poster="assets/Background/the-nyala-collage.webp">
+      <source src="assets/Background/nyala-hero-mobile.mp4" media="(max-width: 640px)" type="video/mp4">
+      <source src="assets/Background/nyala-hero-web.mp4" type="video/mp4">
     </video>
     <p class="wordmark">TheNyala</p>
 
@@ -63,209 +132,245 @@
       </div>
       <div class="hero-act">
         <a href="#readings" class="hero-cta">Find Your Path
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z" fill="currentColor"/><circle cx="13.2" cy="2.8" r="1" fill="currentColor"/><circle cx="2.8" cy="13.2" r=".8" fill="currentColor"/></svg>
         </a>
       </div>
     </div>
   </section>
 
+  <!-- Readings and Offerings: one naturalist's plate printed from the client's own engravings (caterpillar, chrysalis,
+       butterfly; tools/build-engravings.ps1), laid on the collage paper. The figures climb from the lower left to the
+       upper right, joined by a dotted line drawn by js/living-collage.js; each caption carries the reading's
+       format, price, button and what's included. Prices aren't decided yet: replace each "Price coming soon" once they
+       are. Each button opens the booking page with its reading picked; the wording follows the booking form. -->
   <section class="readings" id="readings" aria-labelledby="readings-title">
-    <div class="pricing">
-      <div class="pricing-head">
-        <div class="pricing-intro">
-        <h2 id="readings-title">Readings and Offerings</h2>
-        <p class="pricing-lede">Every reading is one-to-one, prepared from what you share when you book, and comes as a PDF with an audio recording or as a live video call. Choose the one that fits the question you're carrying.</p>
-        </div>
-        <div class="deck-fan" aria-hidden="true">
-          <img class="deck-fan-card deck-fan-card--left" src="assets/deck/the-fool.webp" alt="" width="480" height="720" loading="lazy" decoding="async">
-          <img class="deck-fan-card deck-fan-card--right" src="assets/deck/wheel-of-fortune.webp" alt="" width="480" height="720" loading="lazy" decoding="async">
-          <img class="deck-fan-card deck-fan-card--center" src="assets/deck/the-high-priestess.webp" alt="" width="480" height="720" loading="lazy" decoding="async">
-        </div>
+    <div class="ambient-paper ambient-paper--readings" aria-hidden="true">
+      <video class="ambient-paper__video" muted loop playsinline preload="none" poster="assets/Background/nyala-readings-poster.jpg?v=20261128-moving-assets-3" tabindex="-1">
+        <source src="assets/Background/nyala-readings-mobile.mp4?v=20261128-moving-assets-3" media="(max-width: 640px)" type="video/mp4">
+        <source src="assets/Background/nyala-readings.mp4?v=20261128-moving-assets-3" type="video/mp4">
+      </video>
+    </div>
+    <div class="plate">
+      <div class="plate-sheet">
+        <p class="plate-folio" aria-hidden="true">Pl. I</p>
+        <svg class="plate-path" aria-hidden="true" focusable="false"><path class="plate-path-line"/></svg>
+        <header class="plate-head">
+          <h2 id="readings-title">Readings and Offerings</h2>
+        </header>
+        <ol class="specimens">
+          <li class="specimen specimen--one">
+            <figure class="specimen-fig">
+              <svg class="specimen-art caterpillar" viewBox="0 0 640 260" width="640" height="260" aria-hidden="true" focusable="false">
+                <defs>
+                  <image id="caterpillar-print" href="assets/engravings/caterpillar.webp" width="640" height="260"/>
+                  <clipPath id="caterpillar-foot-1"><rect x="35" y="208" width="34" height="30"/></clipPath>
+                  <clipPath id="caterpillar-foot-2"><rect x="165" y="211" width="36" height="35"/></clipPath>
+                  <clipPath id="caterpillar-foot-3"><rect x="226" y="215" width="35" height="31"/></clipPath>
+                  <clipPath id="caterpillar-foot-4"><rect x="294" y="210" width="36" height="33"/></clipPath>
+                  <clipPath id="caterpillar-foot-5"><rect x="362" y="203" width="37" height="36"/></clipPath>
+                  <mask id="caterpillar-body" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="260" style="mask-type:luminance">
+                    <rect width="640" height="260" fill="white"/>
+                    <g fill="black">
+                      <rect x="35" y="214" width="34" height="24"/>
+                      <rect x="165" y="217" width="36" height="29"/>
+                      <rect x="226" y="221" width="35" height="25"/>
+                      <rect x="294" y="216" width="36" height="27"/>
+                      <rect x="362" y="209" width="37" height="30"/>
+                    </g>
+                  </mask>
+                </defs>
+                <g class="caterpillar-crawl">
+                  <use href="#caterpillar-print" mask="url(#caterpillar-body)"/>
+                  <g class="caterpillar-leg" style="--joint-x:52px;--joint-y:211px;--phase:0"><use href="#caterpillar-print" clip-path="url(#caterpillar-foot-1)"/></g>
+                  <g class="caterpillar-leg" style="--joint-x:183px;--joint-y:214px;--phase:-.2"><use href="#caterpillar-print" clip-path="url(#caterpillar-foot-2)"/></g>
+                  <g class="caterpillar-leg" style="--joint-x:243px;--joint-y:218px;--phase:-.4"><use href="#caterpillar-print" clip-path="url(#caterpillar-foot-3)"/></g>
+                  <g class="caterpillar-leg" style="--joint-x:312px;--joint-y:213px;--phase:-.6"><use href="#caterpillar-print" clip-path="url(#caterpillar-foot-4)"/></g>
+                  <g class="caterpillar-leg" style="--joint-x:380px;--joint-y:206px;--phase:-.8"><use href="#caterpillar-print" clip-path="url(#caterpillar-foot-5)"/></g>
+                </g>
+              </svg>
+              <figcaption class="specimen-no" aria-hidden="true">Fig. I.</figcaption>
+            </figure>
+            <h3 class="specimen-name">Digital Tarot Reading</h3>
+            <p class="specimen-for">For a clear look at the questions on your mind right now.</p>
+            <p class="specimen-price">Price coming soon</p>
+            <p class="specimen-format">PDF and audio, or live for 30 minutes</p>
+            <a class="hero-cta specimen-cta" href="book.html?reading=tarot">Choose this reading</a>
+            <details class="specimen-notes">
+              <summary class="specimen-notes-title">What's included</summary>
+              <ul>
+                <li>One question or three questions</li>
+                <li>Your reading written up as a PDF</li>
+                <li>An audio recording of your reading</li>
+                <li>Or a live 30-minute session by video call<small>Bring as many questions as you like</small></li>
+                <li>Prepared from your situation and questions</li>
+                <li>You choose your preferred date</li>
+              </ul>
+            </details>
+          </li>
+          <li class="specimen specimen--two">
+            <figure class="specimen-fig">
+              <svg class="specimen-art chrysalis" viewBox="0 0 420 600" width="420" height="600" aria-hidden="true" focusable="false">
+                <defs>
+                  <image id="cocoon-print" href="assets/engravings/chrysalis.webp" width="420" height="600"/>
+                  <clipPath id="cocoon-twig"><rect width="420" height="130"/></clipPath>
+                  <clipPath id="cocoon-shell"><rect y="126" width="420" height="474"/></clipPath>
+                  <filter id="cocoon-inside" filterUnits="userSpaceOnUse" x="-24" y="0" width="468" height="624" color-interpolation-filters="sRGB">
+                    <feImage href="assets/engravings/cocoon-pressure-map.svg" x="0" y="0" width="420" height="600" preserveAspectRatio="none" result="pressure"/>
+                    <feDisplacementMap class="cocoon-pressure" in="SourceGraphic" in2="pressure" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+                  </filter>
+                </defs>
+                <use href="#cocoon-print" clip-path="url(#cocoon-twig)"/>
+                <g class="chrysalis-shell" filter="url(#cocoon-inside)"><use href="#cocoon-print" clip-path="url(#cocoon-shell)"/></g>
+              </svg>
+              <figcaption class="specimen-no" aria-hidden="true">Fig. II.</figcaption>
+            </figure>
+            <h3 class="specimen-name">Birth Chart Reading</h3>
+            <p class="specimen-for">For understanding your patterns, your strengths and your timing.</p>
+            <p class="specimen-price">Price coming soon</p>
+            <p class="specimen-format">PDF and audio recording</p>
+            <a class="hero-cta specimen-cta" href="book.html?reading=chart">Choose this reading</a>
+            <details class="specimen-notes">
+              <summary class="specimen-notes-title">What's included</summary>
+              <ul>
+                <li>Your birth chart, read for you<small>From your date, time and place of birth</small></li>
+                <li>Focused on the areas you choose to explore</li>
+                <li>Your reading written up as a PDF</li>
+                <li>An audio recording of your reading</li>
+              </ul>
+            </details>
+          </li>
+          <li class="specimen specimen--three">
+            <figure class="specimen-fig">
+              <span class="specimen-art butterfly" aria-hidden="true">
+                <span class="butterfly-wing butterfly-wing--left"><img src="assets/engravings/butterfly.webp" alt="" width="800" height="482" loading="lazy" decoding="async"></span>
+                <span class="butterfly-wing butterfly-wing--right"><img src="assets/engravings/butterfly.webp" alt="" width="800" height="482" loading="lazy" decoding="async"></span>
+                <img class="butterfly-body" src="assets/engravings/butterfly.webp" alt="" width="800" height="482" loading="lazy" decoding="async">
+              </span>
+              <figcaption class="specimen-no" aria-hidden="true">Fig. III.</figcaption>
+            </figure>
+            <h3 class="specimen-name">Birth Chart + Tarot Reading</h3>
+            <p class="specimen-for">For the whole picture: who you are, and where you're heading.</p>
+            <p class="specimen-price">Price coming soon</p>
+            <p class="specimen-format">Live session, 60 to 70 minutes</p>
+            <a class="hero-cta specimen-cta" href="book.html?reading=combo">Choose this reading</a>
+            <details class="specimen-notes">
+              <summary class="specimen-notes-title">Both readings in one, live</summary>
+              <ul>
+                <li>A live session by video call<small>60 to 70 minutes</small></li>
+                <li>Your birth chart and the cards, read together</li>
+                <li>Your questions, answered in the cards</li>
+                <li>Focused on the areas you choose to explore</li>
+                <li>You choose your preferred date</li>
+              </ul>
+            </details>
+          </li>
+        </ol>
       </div>
-
-      <!-- Pricing columns, one per reading, as leaves of aged parchment: an inked double frame, a Roman numeral and the
-           reading's name, then the engraving from the client's own card (cut out by tools/build-engravings.ps1) drawn over
-           Vitruvian construction lines (the circle, square and triangle of the hero collage; inline, so js/section-transitions.js can draw them), who it's for, the price, the
-           format and the framed button, then what's included. A faint embossed tarot card (the same as on the page's paper)
-           is pressed into each leaf. Prices aren't decided yet: replace each "Price coming soon" once they are. Each
-           button opens the booking page with its reading picked. The wording of each list follows the booking form;
-           check it with the reader. -->
-      <ul class="offers">
-        <li class="offer plan">
-          <div class="plan-mark" aria-hidden="true"><img src="assets/deck/embossed-magician.webp" alt="" width="400" height="600" loading="lazy" decoding="async"></div>
-          <svg class="plan-frame" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="1"/></svg>
-          <svg class="plan-frame plan-frame--inner" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="1"/></svg>
-          <div class="plan-head">
-            <span class="plan-numeral" aria-hidden="true">I</span>
-            <h3 class="plan-name">Digital Tarot Reading</h3>
-          </div>
-          <div class="plan-top">
-            <div class="plan-emblem" aria-hidden="true"><svg class="plan-geometry" viewBox="0 0 200 200"><circle class="plan-line" cx="100" cy="100" r="92" pathLength="1"/><rect class="plan-line" x="27" y="35" width="146" height="146" pathLength="1"/><path class="plan-line" d="M100 8 179.7 146H20.3Z" pathLength="1"/><path class="plan-geometry-axis" d="M100 0v200M0 100h200"/><circle class="plan-geometry-dot" cx="100" cy="100" r="2.2"/></svg><img class="plan-engraving" src="assets/engravings/caterpillar.webp" alt="" width="480" height="196" loading="lazy" decoding="async"></div>
-            <p class="plan-for">For a clear look at the questions on your mind right now.</p>
-            <p class="plan-price">Price coming soon</p>
-            <p class="plan-format">PDF and audio, or live for 30 minutes</p>
-            <a class="hero-cta plan-cta" href="book.html?reading=tarot">Choose this reading <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z" fill="currentColor"/></svg></a>
-          </div>
-          <div class="plan-includes">
-            <p class="plan-includes-title">What's included</p>
-            <ul class="plan-list">
-              <li>One question or three questions</li>
-              <li>Your reading written up as a PDF</li>
-              <li>An audio recording of your reading</li>
-              <li>Or a live 30-minute session by video call<small>Bring as many questions as you like</small></li>
-              <li>Prepared from your situation and questions</li>
-              <li>You choose your preferred date</li>
-            </ul>
-          </div>
-        </li>
-        <li class="offer plan">
-          <div class="plan-mark" aria-hidden="true"><img src="assets/deck/embossed-wheel.webp" alt="" width="400" height="600" loading="lazy" decoding="async"></div>
-          <svg class="plan-frame" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="1"/></svg>
-          <svg class="plan-frame plan-frame--inner" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="1"/></svg>
-          <div class="plan-head">
-            <span class="plan-numeral" aria-hidden="true">II</span>
-            <h3 class="plan-name">Birth Chart Reading</h3>
-          </div>
-          <div class="plan-top">
-            <div class="plan-emblem" aria-hidden="true"><svg class="plan-geometry" viewBox="0 0 200 200"><circle class="plan-line" cx="100" cy="100" r="92" pathLength="1"/><rect class="plan-line" x="27" y="35" width="146" height="146" pathLength="1"/><path class="plan-line" d="M100 8 179.7 146H20.3Z" pathLength="1"/><path class="plan-geometry-axis" d="M100 0v200M0 100h200"/><circle class="plan-geometry-dot" cx="100" cy="100" r="2.2"/></svg><img class="plan-engraving" src="assets/engravings/chrysalis.webp" alt="" width="224" height="320" loading="lazy" decoding="async"></div>
-            <p class="plan-for">For understanding your patterns, your strengths and your timing.</p>
-            <p class="plan-price">Price coming soon</p>
-            <p class="plan-format">PDF and audio recording</p>
-            <a class="hero-cta plan-cta" href="book.html?reading=chart">Choose this reading <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z" fill="currentColor"/></svg></a>
-          </div>
-          <div class="plan-includes">
-            <p class="plan-includes-title">What's included</p>
-            <ul class="plan-list">
-              <li>Your birth chart, read for you<small>From your date, time and place of birth</small></li>
-              <li>Focused on the areas you choose to explore</li>
-              <li>Your reading written up as a PDF</li>
-              <li>An audio recording of your reading</li>
-            </ul>
-          </div>
-        </li>
-        <li class="offer plan">
-          <div class="plan-mark" aria-hidden="true"><img src="assets/deck/embossed-temperance.webp" alt="" width="400" height="600" loading="lazy" decoding="async"></div>
-          <svg class="plan-frame" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="1"/></svg>
-          <svg class="plan-frame plan-frame--inner" aria-hidden="true" focusable="false"><rect width="100%" height="100%" pathLength="1"/></svg>
-          <div class="plan-head">
-            <span class="plan-numeral" aria-hidden="true">III</span>
-            <h3 class="plan-name">Birth Chart + Tarot Reading</h3>
-          </div>
-          <div class="plan-top">
-            <div class="plan-emblem" aria-hidden="true"><svg class="plan-geometry" viewBox="0 0 200 200"><circle class="plan-line" cx="100" cy="100" r="92" pathLength="1"/><rect class="plan-line" x="27" y="35" width="146" height="146" pathLength="1"/><path class="plan-line" d="M100 8 179.7 146H20.3Z" pathLength="1"/><path class="plan-geometry-axis" d="M100 0v200M0 100h200"/><circle class="plan-geometry-dot" cx="100" cy="100" r="2.2"/></svg><img class="plan-engraving" src="assets/engravings/butterfly.webp" alt="" width="520" height="312" loading="lazy" decoding="async"></div>
-            <p class="plan-for">For the whole picture: who you are, and where you're heading.</p>
-            <p class="plan-price">Price coming soon</p>
-            <p class="plan-format">Live session, 60 to 70 minutes</p>
-            <a class="hero-cta plan-cta" href="book.html?reading=combo">Choose this reading <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z" fill="currentColor"/></svg></a>
-          </div>
-          <div class="plan-includes">
-            <p class="plan-includes-title">Both readings in one, live</p>
-            <ul class="plan-list">
-              <li>A live session by video call<small>60 to 70 minutes</small></li>
-              <li>Your birth chart and the cards, read together</li>
-              <li>Your questions, answered in the cards</li>
-              <li>Focused on the areas you choose to explore</li>
-              <li>You choose your preferred date</li>
-            </ul>
-          </div>
-        </li>
-      </ul>
     </div>
   </section>
-  <section class="reviews-section" id="reviews" aria-labelledby="reviews-title">
-  <div class="reviews-main">
-  <div class="reviews-intro">
-    <div class="reviews-intro-copy">
-      <h2 id="reviews-title">Words after a reading</h2>
-      <p class="reviews-lede">Every reading begins with a question. This is a space for the reflections that follow.</p>
-      <p class="reviews-status">Client reviews are coming soon.</p>
-    </div>
-    <div class="deck-fan" aria-hidden="true">
-      <img class="deck-fan-card deck-fan-card--left" src="assets/deck/the-fool.webp" alt="" width="480" height="720" loading="lazy" decoding="async">
-      <img class="deck-fan-card deck-fan-card--right" src="assets/deck/wheel-of-fortune.webp" alt="" width="480" height="720" loading="lazy" decoding="async">
-      <img class="deck-fan-card deck-fan-card--center" src="assets/deck/the-high-priestess.webp" alt="" width="480" height="720" loading="lazy" decoding="async">
-    </div>
-  </div>
 
-  <!-- Review stories: each has an avatar with a rolled scroll beside it; tapping the scroll unrolls it to show the
-       review (js/review-stories.js). Draft slots, not testimonials: replace each placeholder avatar and text with a
-       real, permission-approved review and attribution, and keep the coming-soon labels until then. -->
-  <!-- the ragged edge of the review scrolls' paper (used by css/style.css, "Review stories") -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="story-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-  <ul class="review-stories" aria-label="Client reviews by reading">
-    <li class="review-story">
-      <div class="story-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="11"/><path d="M11 57c2-12 10-18 21-18s19 6 21 18Z"/></svg></div>
-      <div class="story-body">
-        <h3 class="story-reading">Digital Tarot Reading</h3>
-        <div class="story-scroll">
-          <button class="story-roll" type="button" aria-expanded="false" aria-controls="story-tarot" aria-label="Open the Digital Tarot Reading review">
-            <span class="story-rod" aria-hidden="true"></span>
-            <span class="story-seal" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z" fill="currentColor"/></svg></span>
-          </button>
-          <div class="story-paper" id="story-tarot" inert>
-            <div class="story-paper-inner">
-              <div class="story-text">
-                <span class="story-ornament" aria-hidden="true">✧</span>
-                <p>A space for reflections on a tarot reading and the questions brought to the cards.</p>
-                <p class="story-pending">Review coming soon</p>
-              </div>
-            </div>
-          </div>
-          <span class="story-rod story-rod--bottom" aria-hidden="true"></span>
-        </div>
-        <p class="story-hint" aria-hidden="true">Tap the scroll to open it</p>
+  <!-- Reviews: an honest guest book, open on the collage paper, its cover the client's dark brown paper. No reflections
+       have been shared yet, so the right-hand page stays ruled and blank (decorative). Add real, permission-approved
+       reflections only; never invented quotes, names, photos or ratings. -->
+  <section class="guestbook" id="reviews" aria-labelledby="reviews-title">
+    <div class="ambient-paper ambient-paper--reviews" aria-hidden="true">
+      <video class="ambient-paper__video" muted loop playsinline preload="none" poster="assets/Background/nyala-reviews-poster.jpg?v=20261128-moving-assets-3" tabindex="-1">
+        <source src="assets/Background/nyala-reviews-mobile.mp4?v=20261128-moving-assets-3" media="(max-width: 640px)" type="video/mp4">
+        <source src="assets/Background/nyala-reviews.mp4?v=20261128-moving-assets-3" type="video/mp4">
+      </video>
+    </div>
+    <div class="book-shell">
+    <div class="book">
+      <div class="book-page book-page--left">
+        <h2 id="reviews-title">Words after a reading</h2>
+        <p class="book-lede">Every reading begins with a question. This is a space for the reflections that follow.</p>
+        <p class="book-status">Client reviews are coming soon. Each will be shared here only with that client's permission.</p>
+        <a class="book-link" href="#readings">Find the reading for your question</a>
       </div>
-    </li>
-    <li class="review-story">
-      <div class="story-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="11"/><path d="M11 57c2-12 10-18 21-18s19 6 21 18Z"/></svg></div>
-      <div class="story-body">
-        <h3 class="story-reading">Birth Chart Reading</h3>
-        <div class="story-scroll">
-          <button class="story-roll" type="button" aria-expanded="false" aria-controls="story-chart" aria-label="Open the Birth Chart Reading review">
-            <span class="story-rod" aria-hidden="true"></span>
-            <span class="story-seal" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z" fill="currentColor"/></svg></span>
-          </button>
-          <div class="story-paper" id="story-chart" inert>
-            <div class="story-paper-inner">
-              <div class="story-text">
-                <span class="story-ornament" aria-hidden="true">✧</span>
-                <p>A space for reflections on exploring a birth chart, its patterns, and personal timing.</p>
-                <p class="story-pending">Review coming soon</p>
-              </div>
-            </div>
-          </div>
-          <span class="story-rod story-rod--bottom" aria-hidden="true"></span>
-        </div>
-        <p class="story-hint" aria-hidden="true">Tap the scroll to open it</p>
+      <!-- The reviews, each written into a ruled ledger page of its own (js/guestbook.js makes the book turn). Add each real,
+           permission-approved review as an <li class="review"> below, newest first; data-reading is tarot, chart or
+           combo and picks the engraving at the top of its page. Once there is one, update the line above too. Example:
+           <li class="review" data-reading="tarot">
+             <blockquote><p>Their words, as they wrote them.</p></blockquote>
+             <p class="review-by"><b>First name</b><span>Digital Tarot Reading &middot; March 2027</span></p>
+           </li> -->
+      <ol class="reviews-list" aria-label="Client reviews"></ol>
+      <div class="book-page book-page--right book-page--ledger" aria-hidden="true">
+        <p class="ledger-head"><span>Date</span><span>Name</span><span>Reading</span><span>Reflection</span></p>
+        <div class="ledger-lines"></div>
       </div>
-    </li>
-    <li class="review-story">
-      <div class="story-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="11"/><path d="M11 57c2-12 10-18 21-18s19 6 21 18Z"/></svg></div>
-      <div class="story-body">
-        <h3 class="story-reading">Birth Chart + Tarot</h3>
-        <div class="story-scroll">
-          <button class="story-roll" type="button" aria-expanded="false" aria-controls="story-combo" aria-label="Open the Birth Chart + Tarot review">
-            <span class="story-rod" aria-hidden="true"></span>
-            <span class="story-seal" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z" fill="currentColor"/></svg></span>
-          </button>
-          <div class="story-paper" id="story-combo" inert>
-            <div class="story-paper-inner">
-              <div class="story-text">
-                <span class="story-ornament" aria-hidden="true">✧</span>
-                <p>A space for reflections on bringing the birth chart and the cards into one conversation.</p>
-                <p class="story-pending">Review coming soon</p>
-              </div>
-            </div>
-          </div>
-          <span class="story-rod story-rod--bottom" aria-hidden="true"></span>
-        </div>
-        <p class="story-hint" aria-hidden="true">Tap the scroll to open it</p>
-      </div>
-    </li>
-  </ul>
-  </div>
+      <!-- Sample pages, shown only on index.html?preview and only while there are no real reviews: they show how the
+           pages turn and how a review sits on its page. They describe what will go there; they are not reviews. -->
+      <template id="review-samples">
+        <li class="review review--sample" data-reading="tarot">
+          <p class="review-sample-note">Sample page, not a real review</p>
+          <blockquote><p>A few sentences from a client about their Digital Tarot Reading will sit on this page, in their own words: what they asked, and what the reading opened up for them.</p></blockquote>
+          <p class="review-by"><b>A client's first name</b><span>Digital Tarot Reading &middot; month and year</span></p>
+        </li>
+        <li class="review review--sample" data-reading="chart">
+          <p class="review-sample-note">Sample page, not a real review</p>
+          <blockquote><p>This page will hold a client's reflection on their Birth Chart Reading: the patterns it showed them, and what they did with it.</p></blockquote>
+          <p class="review-by"><b>A client's first name</b><span>Birth Chart Reading &middot; month and year</span></p>
+        </li>
+        <li class="review review--sample" data-reading="combo">
+          <p class="review-sample-note">Sample page, not a real review</p>
+          <blockquote><p>Here, a client's words after a Birth Chart + Tarot Reading: the whole picture, in their own voice.</p></blockquote>
+          <p class="review-by"><b>A client's first name</b><span>Birth Chart + Tarot Reading &middot; month and year</span></p>
+        </li>
+        <li class="review review--sample" data-reading="tarot">
+          <p class="review-sample-note">Sample page, not a real review</p>
+          <blockquote><p>A longer reflection can run on into a second paragraph, as some clients will want to say more about their session.</p><p>The page keeps its shape however much is written, up to a few short paragraphs.</p></blockquote>
+          <p class="review-by"><b>A client's first name</b><span>Digital Tarot Reading, live session &middot; month and year</span></p>
+        </li>
+      </template>
+    </div>
+    <div class="book-turns" hidden>
+      <button type="button" class="book-turn book-turn--back" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="book-count" aria-live="polite"></p>
+      <button type="button" class="book-turn book-turn--next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    </div>
+    <p class="book-preview-note" hidden>Preview: these are sample pages, not real reviews. Visitors see the guest book without them.</p>
+  </section>
+
+  <!-- Questions before you book (SEO audit 2026-12-01): plain answers that search engines and AI answers can quote,
+       folded so the page stays quiet. Every answer comes from the readings, the intake and PRODUCT.md; keep it so. -->
+  <section class="faq" id="questions" aria-labelledby="faq-title">
+    <div class="faq-inner">
+      <h2 id="faq-title">Questions before you book</h2>
+      <details class="faq-item">
+        <summary>How does an online tarot reading work?</summary>
+        <p>You choose a reading and fill in a short intake: your questions, your situation and anything you would like the reading to focus on. Your reader prepares from what you share, then emails you to confirm a time for a live video call, or when your written reading and audio recording will be ready.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is a birth chart reading?</summary>
+        <p>Your birth chart is a map of where the sun, moon and planets were at the moment you were born. A birth chart reading looks at it with you, focused on the areas you choose to explore, to help you understand your patterns, your strengths and your timing. It comes as a PDF with an audio recording.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What do I need for a birth chart reading?</summary>
+        <p>Your date of birth, your birthplace (city, region and country) and your birth time, as exactly as you know it. The intake also asks how sure you are of that time, so your reader knows how much weight to give it.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which reading should I choose?</summary>
+        <p>The Digital Tarot Reading gives a clear look at the questions on your mind right now, as one or three questions, or a live 30-minute session. The Birth Chart Reading is for understanding your patterns, strengths and timing. The Birth Chart + Tarot Reading brings both together in a live session of 60 to 70 minutes.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I choose the date of my reading?</summary>
+        <p>Yes. Every reading with tarot in it asks for a preferred date, from tomorrow up to six months ahead, and your reader confirms it with you by email.</p>
+      </details>
+    </div>
   </section>
 </main>
+
+<footer class="close">
+  <div class="close-inner">
+    <p class="close-mark">TheNyala</p>
+    <p class="close-line">One-to-one tarot and birth-chart readings, prepared from what you share.</p>
+    <a class="hero-cta close-cta" href="contact.html">Contact us</a>
+    <nav class="close-nav" aria-label="Footer"><a href="#readings">Readings</a><a href="#reviews">Reviews</a></nav>
+    <!-- The guest book's leather corners and spine use a CC BY 2.0 photograph, which asks for this credit (assets/guestbook/leather.webp.json). -->
+    <p class="close-small">&copy; 2026 TheNyala · Guest book leather: photo by <a href="https://commons.wikimedia.org/wiki/File:Free_antique_leather_book_cover_texture_for_layers_(2978544161).jpg" rel="noopener">D Sharon Pruitt</a>, <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener license">CC BY 2.0</a></p>
+  </div>
+</footer>
 
 </body>
 </html>

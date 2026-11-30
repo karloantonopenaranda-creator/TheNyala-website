@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us — TheNyala</title>
+<meta name="description" content="Questions about a tarot or birth-chart reading with TheNyala? Write here and your reader will reply by email.">
+<!-- Search and sharing (SEO audit 2026-12-01); see the note in index.html when the site moves to its own domain. -->
+<link rel="canonical" href="https://karloantonopenaranda-creator.github.io/TheNyala-website/contact.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TheNyala">
+<meta property="og:title" content="Contact us — TheNyala">
+<meta property="og:description" content="Questions about a tarot or birth-chart reading with TheNyala? Write here and your reader will reply by email.">
+<meta property="og:url" content="https://karloantonopenaranda-creator.github.io/TheNyala-website/contact.html">
+<meta property="og:image" content="https://karloantonopenaranda-creator.github.io/TheNyala-website/assets/social/thenyala-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261201-seo">
+<link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
+<!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
+<script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')==='1')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
+<!-- GSAP 3.15.1 (GreenSock standard no-charge licence) and Lenis 1.3.27 (MIT), kept in js/vendor -->
+<script src="js/vendor/gsap.min.js" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/motion.js?v=20261129-flourish-hover" defer></script>
+<script src="js/living-collage.js?v=20261130-hero-always-plays" defer></script>
+<script src="js/contact.js?v=20261128-living-collage" defer></script>
+<script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
+</head>
+<body class="page-contact">
+
+<!-- Selected Fine flourish button: tint the client's original frame over a transparent center. -->
+<svg class="button-filter-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+  <filter id="button-rust-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#6e1f12"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-cream-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#f6f0e6"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-deep-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#2a0c07"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-light-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#fffaf0"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+</defs></svg>
+
+<!-- Contact: a short message form on the client's intake stationery, on the collage paper like the booking page
+     (it shares the intake's styles). Messages aren't sent anywhere yet: connect the form to email or a form service
+     before launch (see js/contact.js). -->
+<header class="book-top">
+  <a class="book-mark" href="index.html">TheNyala</a>
+  <a class="book-compare" href="index.html#readings">Compare the readings</a>
+</header>
+
+<main class="intake-page">
+  <img class="intake-lines" src="assets/collage/nyala-lines.webp" alt="" width="1920" height="1080" decoding="async">
+  <div class="intake-intro">
+    <h1>Contact us</h1>
+    <p>A question about a reading, or something else on your mind? Write it here and your reader will reply by email.</p>
+  </div>
+
+  <div class="sheet">
+    <form class="intake contact-form" id="contact" novalidate>
+      <h2 class="step-title" id="contact-title" tabindex="-1">Your message</h2>
+      <div class="row">
+        <label class="field"><span class="field-label">Your name</span><input name="name" autocomplete="name" required></label>
+        <label class="field"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" required></label>
+      </div>
+      <label class="field"><span class="field-label">Message</span><textarea name="message" rows="7" required></textarea><small class="hint">Your reader will reply to the email address above.</small></label>
+      <div class="step-nav">
+        <a class="step-back" href="book.html">Ready to book? Begin your reading</a>
+        <button type="submit" class="hero-cta step-send">Send message</button>
+      </div>
+      <p class="form-summary" id="form-summary" role="alert"></p>
+    </form>
+
+    <div class="intake-thanks" id="thanks" hidden tabindex="-1">
+      <h2>Thank you</h2>
+      <p>Your message is in, <span id="thanks-name"></span>. Your reader will reply to <strong id="thanks-email"></strong> by email.</p>
+      <a class="hero-cta" href="index.html">Back to the home page</a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

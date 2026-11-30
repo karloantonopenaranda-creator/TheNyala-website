@@ -3,11 +3,12 @@
 //   writing (js/ink.js) stay in step. Lenis follows the visitor's reduced-motion setting by itself: no smoothing and
 //   instant jumps. Scroll boxes inside the page (the intake on wide screens) keep their own native scrolling.
 // - Same-page links glide to their section and hand focus to it; the placeholder "#" link goes nowhere.
-// - On the home page a compact bar (wordmark, Readings, Reviews) returns on scrolling up once the first screen has
-//   gone, and marks the section in view.
+// - On the home page a compact bar (wordmark, Readings, Reviews) stays at the top of the window once the landing
+//   menu has scrolled out of view, and marks the section in view. It doesn't hide on scrolling down: tied to scroll
+//   direction it flickered with trackpads and small wheel movements.
 // - Links to the other page lay a sheet of the paper over this one before leaving; the next page lifts it away
 //   (css/style.css, "Page sheet"). A cross-fade with reduced motion.
-// - The framed buttons lean gently towards a nearby mouse (after React Bits' Magnet), never with touch or reduced motion.
+// - Framed button hover/focus lives in CSS; touch and pen presses get the same ink feedback.
 (() => {
   const { gsap, ScrollTrigger, Lenis } = window;
   const root = document.documentElement;
@@ -75,11 +76,12 @@
       if (on === shown) return;
       shown = on; bar.inert = !on; bar.classList.toggle('is-shown', on);
     };
-    ScrollTrigger.create({
-      trigger: hero, start: 'bottom top', end: 'max',
-      onUpdate: self => show(self.direction < 0),
-      onLeaveBack: () => show(false),
+    const past = ScrollTrigger.create({ // shown from the moment the landing menu (at the hero's top) has gone, until it's back
+      trigger: hero, start: 'top top-=110',
+      end: () => document.documentElement.scrollHeight * 2, // never reached, so the bar stays up at the very bottom too
+      onToggle: self => show(self.isActive),
     });
+    bar.addEventListener('focusout', () => setTimeout(() => show(past.isActive))); // kept up while focused, then back in step
     // the section in view is marked in the bar
     for (const link of bar.querySelectorAll('nav a[href^="#"]')) {
       const section = document.querySelector(link.getAttribute('href'));
@@ -91,30 +93,21 @@
     }
   }
 
-  // ----- the framed buttons lean towards a nearby mouse (after React Bits' Magnet), a few pixels at most
-  const magnets = [...document.querySelectorAll('.hero-cta')].map(el => ({
-    el, x: gsap.quickTo(el, 'x', { duration: .6, ease: 'power3.out' }), y: gsap.quickTo(el, 'y', { duration: .6, ease: 'power3.out' }), on: false,
-  }));
-  const REACH = 40, PULL = .14, MOST = 6;
-  const clamp = gsap.utils.clamp(-MOST, MOST);
-  let pending = 0, px = 0, py = 0;
-  const pull = () => {
-    pending = 0;
-    for (const m of magnets) {
-      const r = m.el.getBoundingClientRect();
-      const near = r.width && px > r.left - REACH && px < r.right + REACH && py > r.top - REACH && py < r.bottom + REACH;
-      if (near) { m.on = true; m.x(clamp((px - (r.left + r.width / 2)) * PULL)); m.y(clamp((py - (r.top + r.height / 2)) * PULL)); }
-      else if (m.on) { m.on = false; m.x(0); m.y(0); }
-    }
-  };
-  const release = () => { for (const m of magnets) if (m.on) { m.on = false; m.x(0); m.y(0); } };
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || reduced.matches || !finePointer.matches) return;
-    px = e.clientX; py = e.clientY;
-    if (!pending) pending = requestAnimationFrame(pull);
+  // Native :active is delayed on some touch browsers. A press class gives immediate feedback
+  // without intercepting scrolling or clicks. Movement, cancellation and release all clear it.
+  let pressedButton = null, pressX = 0, pressY = 0;
+  const releaseButton = () => { pressedButton?.classList.remove('is-pressed'); pressedButton = null; };
+  addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    releaseButton();
+    const button = e.target.closest?.('.hero-cta');
+    if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
+    pressedButton = button; pressX = e.clientX; pressY = e.clientY;
+    button.classList.add('is-pressed');
   }, { passive: true });
-  if (lenis) lenis.on('scroll', () => { if (!pending && magnets.some(m => m.on)) pending = requestAnimationFrame(pull); }); // the page moved under a still mouse
-  document.documentElement.addEventListener('pointerleave', release);
-  addEventListener('blur', release);
-  reduced.addEventListener('change', release);
+  addEventListener('pointermove', e => {
+    if (pressedButton && Math.hypot(e.clientX - pressX, e.clientY - pressY) > 10) releaseButton();
+  }, { passive: true });
+  for (const event of ['pointerup', 'pointercancel', 'blur']) addEventListener(event, releaseButton);
+  document.documentElement.addEventListener('pointerleave', releaseButton);
 })();

@@ -5,3 +5,9 @@ desktop.ini
 
 # design-checker cache (rebuilt automatically)
 .impeccable/hook.cache.json
+
+# Local working files: design mockups, scratch and logs (never published)
+/mockups/
+/.superpowers/
+debug.log
+/1

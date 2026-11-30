@@ -80,6 +80,60 @@
         ],
         "createdAt": "2026-11-23T19:10:52.274Z",
         "reason": "Agent: pre-existing; the flush child is the full-bleed hero background video (.hero-video, inset 0, aria-hidden) that fills the section by design; the hero's text is inset (wordmark at 2vw, copy at 9.8% padding)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-23T20:09:51.186Z",
+        "reason": "User confirmed (2026-11-24, ground question: 'Collage paper all the way'): the cream is the landing collage's own paper (assets/collage/paper.webp, cut from The Nyla x Vitruvian Man.png), not a default"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "book.html"
+        ],
+        "createdAt": "2026-11-23T20:09:51.376Z",
+        "reason": "User confirmed (2026-11-24, ground question: 'Collage paper all the way'): the cream is the landing collage's own paper (assets/collage/paper.webp, cut from The Nyla x Vitruvian Man.png), not a default"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "book.html"
+        ],
+        "createdAt": "2026-11-23T20:09:51.594Z",
+        "reason": "Agent: the only repeating gradient in the shared stylesheet is the guest book's ruled ledger lines (.ledger-lines, index.html), a deliberate ruled-page detail; book.html does not render it"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-23T20:35:40.844Z",
+        "reason": "Agent: the flagged raster is the compact bar (.topbar), hidden and inert at opacity 0 (reduced motion) or translated off-screen until the visitor scrolls up below the hero; shown, it is opacity 1 with the collage paper fully visible (verified: computed background rgb(237,234,224) + paper.webp at 1898px and 390px)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "contact.html"
+        ],
+        "createdAt": "2026-11-23T21:59:54.926Z",
+        "reason": "User confirmed (2026-11-24, ground question: 'Collage paper all the way'): the cream is the landing collage's own paper (assets/collage/paper.webp), not a default"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "contact.html"
+        ],
+        "createdAt": "2026-11-23T21:59:55.105Z",
+        "reason": "Agent: the only repeating gradient in the shared stylesheet is the guest book's ruled ledger lines (.ledger-lines, index.html); contact.html does not render it"
       }
     ]
   }

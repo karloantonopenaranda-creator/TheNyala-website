@@ -1,7 +1,7 @@
 // Motion on the booking page, kept apart from the form's logic (js/booking.js): it watches what that script changes.
-// - "Begin Your Reading" and its line are written onto the paper on arrival (after the sheet lifts).
+// - "Begin your reading" and its line are written onto the paper on arrival (after the sheet lifts).
 // - Choosing a reading rewrites the line under it in ink, so the change on the far side of the page is noticed.
-// - The questions a reading needs unfold into place as they appear, one group after another (a fade with reduced
+// - Each step unfolds into place as it opens, and questions a reading needs unfold as they appear (a fade with reduced
 //   motion). Nothing waits on this: the fields are usable at once.
 // - A chosen date is written into the panel beside the calendar; the thank-you note is written out once sent.
 (() => {
@@ -12,8 +12,8 @@
   if (!gsap || !Ink || !form) { ready(); return; }
   const reduced = NyalaMotion?.reduced ?? matchMedia('(prefers-reduced-motion: reduce)');
 
-  // ----- the glade's heading and line
-  const pane = document.querySelector('.book-pane-copy');
+  // ----- the heading and its line
+  const pane = document.querySelector('.intake-intro');
   if (pane) { const tl = Ink.write(pane); ready(); gsap.delayedCall(NyalaMotion?.arrivalDelay || 0, () => tl.play()); }
   else ready();
 
@@ -38,9 +38,8 @@
   };
   new MutationObserver(records => {
     const shown = [...new Set(records.filter(r => r.oldValue !== null && !r.target.hidden).map(r => r.target))];
-    const outer = shown.filter(el => !shown.some(o => o !== el && o.contains(el)) && !el.closest('[hidden]'));
-    // when the whole panel first opens, its groups unfold one after another rather than all at once
-    unfold(outer.flatMap(el => (el.matches('.intake-panel') ? [...el.children].filter(c => !c.hidden) : [el])));
+    const outer = shown.filter(el => !shown.some(o => o !== el && o.contains(el)) && !el.closest('[hidden]') && !el.closest('.step-nav')); // the buttons are there at once
+    unfold(outer);
   }).observe(form, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 
   // ----- a chosen date is written into the panel

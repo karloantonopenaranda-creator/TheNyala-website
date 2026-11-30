@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <!-- The guest book's deckle (recto, variant a): the soft, feathered edge of handmade paper, as a mask for a page of
+       the plate's paper (css "The guest book: the plate's paper, deckled"). The top, the outer (right) side and the foot
+       are deckled; the spine side (left) runs straight off the page, as a bound leaf does. No viewBox, so it is drawn
+       at the page's own size in CSS pixels and the edge keeps its grain at any size. A solid core, inset 11px, wanders
+       with coarse noise; a thinner fringe, inset 7px at partial strength, wanders with fine noise, so the outermost
+       paper reads thin and fibrous. Variants a and b differ only in their noise seeds, so turned pages don't repeat. -->
+  <defs>
+    <clipPath id="core-rows"><rect x="-60" y="-11" width="200%" height="100%"/></clipPath>
+    <clipPath id="fringe-rows"><rect x="-60" y="-7" width="200%" height="100%"/></clipPath>
+    <filter id="core-edge" filterUnits="userSpaceOnUse" x="-60" y="0" width="200%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="5" seed="23" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="fringe-edge" filterUnits="userSpaceOnUse" x="-60" y="0" width="200%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.21" numOctaves="3" seed="5" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" result="fibres"/>
+      <feGaussianBlur in="fibres" stdDeviation="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#fringe-edge)" opacity=".72">
+    <rect x="-60" y="7" width="100%" height="100%" clip-path="url(#fringe-rows)"/>
+    <rect x="-7" y="7" width="100%" height="100%" clip-path="url(#fringe-rows)"/>
+  </g>
+  <g filter="url(#core-edge)">
+    <rect x="-60" y="11" width="100%" height="100%" clip-path="url(#core-rows)"/>
+    <rect x="-11" y="11" width="100%" height="100%" clip-path="url(#core-rows)"/>
+  </g>
+</svg>

@@ -1,24 +1,28 @@
 (() => {
-  /* ---------- Booking intake form ---------- */
+  /* ---------- Booking intake form, one step at a time ---------- */
   // Fields follow the client's intake spec: each reading shows only what it needs (elements carry data-for="<keys>"),
-  // hidden fields are disabled so they're neither validated nor sent. The Digital Tarot Reading has three formats: one
-  // question or three (key "tarot", with data-q picking the question fields), sent as a PDF with an audio recording, or
-  // the live 30-minute session (key "session").
+  // and fields a reading doesn't need are disabled so they're neither validated nor sent. The Digital Tarot Reading has
+  // three formats: one question or three (key "tarot", with data-q picking the question fields), sent as a PDF with an
+  // audio recording, or the live 30-minute session (key "session").
+  // The form is shown a step at a time (.step): Your reading, About you, then the steps the reading needs
+  // (data-step-for: Your birth chart, Your questions, Your reading date), then Check and send, which lists every answer
+  // with a way back to change it. Continue checks only the step in view. The progress line above the sheet names the
+  // steps; steps already reached can be revisited from it.
   // A card's "Choose this reading" button on the home page links here with ?reading=tarot|chart|combo, which preselects
   // that reading (the older ?reading=session still works).
   const form = document.getElementById('intake');
-  const box = form.closest('.book-scroll'); // the intake box scrolls inside itself on wider screens
-  const panel = form.querySelector('.intake-panel');
+  const sheet = form.closest('.sheet');
   const summary = document.getElementById('form-summary');
   const readingError = document.getElementById('reading-error');
   const NAMES = { tarot: 'Digital Tarot Reading', chart: 'Birth Chart Reading', combo: 'Birth Chart + Tarot Reading' };
   const FORMATS = { one: 'One question (PDF and audio)', three: 'Three questions (PDF and audio)', session: 'Live 30-minute session' };
-  // the line under "Begin Your Reading" in the glade panel follows the chosen reading (same words as its card)
+  // the line under "Begin your reading" follows the chosen reading (same words as its plate on the home page)
   const PANE = {
     tarot: 'Digital Tarot Reading: one or three questions, sent as a PDF with an audio recording, or a live 30-minute session by video call.',
     chart: 'Birth Chart Reading: your natal chart, read from the moment you were born and sent as a PDF with an audio recording.',
     combo: 'Birth Chart + Tarot Reading: your chart and the cards together, in a live session of 60 to 70 minutes by video call.',
   };
+  const STEP_NAMES = { reading: 'Your reading', about: 'About you', chart: 'Your birth chart', questions: 'Your questions', date: 'Your date', check: 'Check and send' };
   const paneSub = document.getElementById('pane-sub');
 
   // Each message names what's missing and how to put it right
@@ -37,26 +41,32 @@
     preferred_date: 'Please choose a preferred date for your reading.',
   };
 
-  let tried = false; // errors only appear once the visitor has tried to send
+  const steps = [...form.querySelectorAll('.step')];
+  const tried = new Set(); // steps the visitor has tried to leave: their errors show, then update live
 
-  // ----- which fields belong to the chosen reading and tarot format
+  // ----- which fields and steps belong to the chosen reading and tarot format
+  const keyNow = () => {
+    const picked = form.querySelector('[name=reading]:checked');
+    if (!picked) return '';
+    return picked.value === 'tarot' && form.querySelector('[name=tarot_format]:checked').value === 'session' ? 'session' : picked.value;
+  };
+  const stepApplies = (step, key = keyNow()) => !step.dataset.stepFor || (!!key && step.dataset.stepFor.split(' ').includes(key));
+  // a field is off when its part of the form is hidden for this reading, or its whole step isn't needed
+  const isOff = el => !!el.closest('[data-for][hidden], [data-q][hidden]') || !stepApplies(el.closest('.step'));
   function apply() {
     const picked = form.querySelector('[name=reading]:checked');
-    if (!picked) return;
-    const format = form.querySelector('[name=tarot_format]:checked').value;
-    const key = picked.value === 'tarot' && format === 'session' ? 'session' : picked.value;
-    panel.hidden = false;
-    paneSub.textContent = PANE[picked.value];
-    document.getElementById('reading-nudge').hidden = true;
-    readingError.textContent = '';
-    form.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(key); });
+    const key = keyNow(), format = form.querySelector('[name=tarot_format]:checked').value;
+    if (picked) { paneSub.textContent = PANE[picked.value]; readingError.textContent = ''; }
+    form.querySelectorAll('[data-for]').forEach(el => { el.hidden = !key || !el.dataset.for.split(' ').includes(key); });
     form.querySelectorAll('[data-q]').forEach(el => { el.hidden = el.dataset.q !== format; });
-    // anything inside a hidden part is disabled: not validated, not sent
-    form.querySelectorAll('.intake-panel input, .intake-panel textarea').forEach(el => { el.disabled = !!el.closest('[hidden]'); });
-    form.querySelectorAll('.chips').forEach(g => { g.nextElementSibling.disabled = !!g.closest('[hidden]'); });
-    if (tried) validate(false);
+    // anything a reading doesn't need is disabled: not validated, not sent
+    form.querySelectorAll('.step:not([data-step=reading]) input, .step textarea').forEach(el => { el.disabled = isOff(el); });
+    form.querySelectorAll('.chips').forEach(g => { g.nextElementSibling.disabled = isOff(g); });
+    form.querySelectorAll('.datepick input').forEach(el => { el.disabled = isOff(el); });
+    renderProgress();
+    revalidate();
   }
-  form.querySelectorAll('[name=reading], [name=tarot_format]').forEach(r => r.addEventListener('change', apply));
+  form.querySelectorAll('[name=reading], [name=tarot_format]').forEach(r => r.addEventListener('change', () => { reached = Math.min(reached, at); apply(); }));
 
   // ----- birth time confidence readout
   const conf = document.getElementById('conf'), confOut = document.getElementById('conf-out');
@@ -79,7 +89,7 @@
         else { delete b.dataset.rank; b.removeAttribute('aria-label'); }
       });
       value.value = order.map((b, i) => `${i + 1}. ${b.textContent}`).join('; ');
-      if (tried) validate(false);
+      revalidate();
     };
     group.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       const i = order.indexOf(b); i > -1 ? order.splice(i, 1) : order.push(b); render();
@@ -131,7 +141,7 @@
       num.textContent = day.getDate(); dayName.textContent = WEEKDAY.format(day); monthName.textContent = `${MONTH.format(day)} ${day.getFullYear()}`;
       pick.classList.add('has-date');
       show(day);
-      if (tried) validate(false);
+      revalidate();
     });
     days.addEventListener('keydown', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -150,7 +160,8 @@
     render();
   });
 
-  // ----- validation
+
+  // ----- validation, within one step (or the whole form when sending)
   const errorFor = el => { // one message slot per field (the three questions share one)
     const host = el.closest('.qlist') || el.closest('.field');
     let e = host.querySelector(':scope > .field-error');
@@ -164,9 +175,13 @@
     if (el.name === 'dob') return !v ? m[0] : v > el.max ? m[1] : '';
     return el.required && !v ? m : '';
   }
-  function validate(moveFocus) {
+  function validate(scope, moveFocus) {
     let first = null, count = 0;
-    form.querySelectorAll('.intake-panel input[required], .intake-panel textarea[required]').forEach(el => {
+    if (scope.contains(form.querySelector('[name=reading]')) && !form.querySelector('[name=reading]:checked')) {
+      readingError.textContent = 'Please choose a reading first.';
+      count++; first = form.querySelector('[name=reading]');
+    }
+    scope.querySelectorAll('input[required], textarea[required]').forEach(el => {
       const msg = el.disabled ? '' : problem(el), err = errorFor(el);
       if (el.closest('.qlist')) { // the three questions share one message slot
         const slot = el.closest('.qlist'); if (!slot._msgs) slot._msgs = {};
@@ -175,31 +190,122 @@
       el.setAttribute('aria-invalid', msg ? 'true' : 'false');
       if (msg) { el.setAttribute('aria-describedby', err.id); count++; first ??= el; } else el.removeAttribute('aria-describedby');
     });
-    form.querySelectorAll('.chips').forEach(group => {
+    scope.querySelectorAll('.chips').forEach(group => {
       const hidden = group.nextElementSibling, err = errorFor(group);
       const msg = !hidden.disabled && !hidden.value ? MESSAGES.areas : '';
       err.textContent = msg; group.classList.toggle('is-invalid', !!msg);
       if (msg) { count++; first ??= group.querySelector('button'); }
     });
-    form.querySelectorAll('.datepick').forEach(pick => {
+    scope.querySelectorAll('.datepick').forEach(pick => {
       const value = pick.querySelector('input'), err = errorFor(pick);
       const msg = !value.disabled && !value.value ? MESSAGES.preferred_date : '';
       err.textContent = msg; pick.classList.toggle('is-invalid', !!msg);
       if (msg) { count++; first ??= pick.querySelector('.datepick-days [tabindex="0"]'); }
     });
-    summary.textContent = count ? `${count === 1 ? 'One detail is' : `${count} details are`} missing or need a look. They're marked above.` : '';
+    summary.textContent = count ? `${count === 1 ? 'One detail is missing or needs' : `${count} details are missing or need`} a look. They're marked above.` : '';
     if (moveFocus && first) first.focus();
     return !count;
   }
-  form.addEventListener('input', e => { if (tried && e.target.matches('input, textarea')) validate(false); });
+  function revalidate() { const step = steps.find(s => !s.hidden); if (step && tried.has(step)) validate(step, false); }
+  form.addEventListener('input', e => { if (e.target.matches('input, textarea')) revalidate(); });
+
+  // ----- the steps
+  const progress = document.querySelector('.progress');
+  const progressSteps = progress.querySelector('.progress-steps'), progressNow = progress.querySelector('.progress-now');
+  const back = form.querySelector('.step-back'), next = form.querySelector('.step-next'), send = form.querySelector('.step-send');
+  const navNote = form.querySelector('.step-nav-note'); // step one's reassurance, in the place Back takes on later steps
+  let at = 0, reached = 0; // the step in view, and the furthest step reached (every step up to it can be revisited)
+  const sequence = () => steps.filter(s => stepApplies(s));
+  function renderProgress() {
+    const seq = sequence();
+    at = Math.min(at, seq.length - 1); reached = Math.min(reached, seq.length - 1);
+    progressSteps.innerHTML = seq.map((s, i) => {
+      const name = STEP_NAMES[s.dataset.step], state = i < at ? 'done' : i === at ? 'now' : 'ahead';
+      return `<li class="is-${state}"${i === at ? ' aria-current="step"' : ''}><button type="button" data-goto="${i}"${i > reached || i === at ? ' disabled' : ''}>`
+        + `<span class="sr-only">Step ${i + 1} of ${seq.length}: </span>${name}${i < at ? '<span class="sr-only"> (done)</span>' : ''}</button></li>`;
+    }).join('');
+    progressNow.textContent = `Step ${at + 1} of ${seq.length} · ${STEP_NAMES[seq[at].dataset.step]}`;
+    progress.style.setProperty('--n', seq.length); // the line runs between the first and last points
+    progress.style.setProperty('--done', seq.length > 1 ? at / (seq.length - 1) : 0);
+  }
+  progressSteps.addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (b && !b.disabled) show(+b.dataset.goto); });
+  function show(i, { focus = true } = {}) {
+    const seq = sequence();
+    at = Math.max(0, Math.min(i, seq.length - 1)); reached = Math.max(reached, at);
+    steps.forEach(s => { s.hidden = s !== seq[at]; });
+    const last = at === seq.length - 1;
+    back.hidden = at === 0; navNote.hidden = at !== 0; next.hidden = last; send.hidden = !last;
+    summary.textContent = '';
+    if (seq[at].dataset.step === 'check') buildCheck();
+    renderProgress();
+    if (focus) {
+      seq[at].querySelector('.step-title').focus({ preventScroll: true });
+      const top = sheet.getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * .5) document.querySelector('.progress').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+  next.addEventListener('click', () => {
+    const step = sequence()[at];
+    tried.add(step);
+    if (validate(step, true)) show(at + 1);
+  });
+  back.addEventListener('click', () => show(at - 1));
+
+  // ----- Check and send: every answer, grouped by step, each group with a way back to change it
+  const LONG_DATE = d => LONG.format(fromIso(d));
+  const labelOf = field => {
+    const label = field.querySelector('.field-label');
+    if (!label) return '';
+    const copy = label.cloneNode(true); copy.querySelectorAll('em, output').forEach(n => n.remove());
+    return copy.textContent.replace(/\s+out of 10$/, '').replace(/\s+/g, ' ').trim();
+  };
+  function answersIn(step) {
+    const rows = [];
+    step.querySelectorAll('.field').forEach(field => {
+      if (field.closest('[hidden]:not(.step)') || isOff(field)) return;
+      const label = labelOf(field);
+      let value = '';
+      const range = field.querySelector('input[type=range]'), chips = field.querySelector('.chips'), qlist = field.querySelector('.qlist'), date = field.querySelector('.datepick');
+      if (range) value = `${range.value} out of 10`;
+      else if (chips) value = chips.nextElementSibling.value;
+      else if (qlist) value = [...qlist.querySelectorAll('input')].map((q, i) => q.value.trim() && `${i + 1}. ${q.value.trim()}`).filter(Boolean).join('\n');
+      else if (date) value = date.querySelector('input').value ? LONG_DATE(date.querySelector('input').value) : '';
+      else {
+        const input = field.querySelector('input:not([type=radio]), textarea');
+        if (!input) return;
+        value = input.type === 'date' && input.value ? LONG_DATE(input.value) : input.value.trim();
+      }
+      rows.push([label, value]);
+    });
+    return rows;
+  }
+  function buildCheck() {
+    const list = document.getElementById('check-list'), seq = sequence();
+    const picked = form.querySelector('[name=reading]:checked').value;
+    const reading = picked === 'tarot' ? `${NAMES.tarot}, ${FORMATS[form.querySelector('[name=tarot_format]:checked').value]}` : NAMES[picked];
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const groups = seq.slice(0, -1).map((step, i) => {
+      const rows = step.dataset.step === 'reading' ? [['Reading', reading]] : answersIn(step);
+      return `<section class="check-group"><div class="check-head"><h3>${STEP_NAMES[step.dataset.step]}</h3>`
+        + `<button type="button" class="check-change" data-goto="${i}">Change<span class="sr-only"> ${STEP_NAMES[step.dataset.step].toLowerCase()}</span></button></div><dl>`
+        + rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v).replace(/\n/g, '<br>') : '<span class="check-empty">Left blank</span>'}</dd></div>`).join('')
+        + '</dl></section>';
+    });
+    list.innerHTML = groups.join('');
+  }
+  document.getElementById('check-list').addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (b) show(+b.dataset.goto); });
 
   // ----- send
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const reading = form.querySelector('[name=reading]:checked');
-    if (!reading) { readingError.textContent = 'Please choose a reading first.'; form.querySelector('[name=reading]').focus(); return; }
-    tried = true;
-    if (!validate(true)) return;
+    if (sequence()[at].dataset.step !== 'check') { next.click(); return; } // Enter in a field moves on rather than sending early
+    steps.forEach(s => tried.add(s));
+    if (!validate(form, false)) { // something earlier is missing after all: go back to it
+      const bad = form.querySelector('[aria-invalid="true"], .chips.is-invalid, .datepick.is-invalid');
+      const seq = sequence(), i = seq.findIndex(s => s.contains(bad));
+      if (i > -1) { show(i); validate(seq[i], true); }
+      return;
+    }
     const data = Object.fromEntries(new FormData(form));
     // the live readings (the tarot session and the combined reading) get a video call; the others a PDF with an audio recording
     const live = data.reading === 'combo' || data.tarot_format === 'session';
@@ -214,14 +320,19 @@
       ? `Your reader will read it before your session and email you to confirm a time for your video call${when ? ` on your preferred date, ${when}` : ''}.`
       : `Your reader will read it and email you to confirm when your PDF and audio recording will be ready${when ? `, with your preferred date, ${when}, in mind` : ''}.`;
     form.hidden = true;
+    progress.classList.add('is-complete');
+    progressNow.textContent = 'Intake sent';
+    progress.style.setProperty('--done', 1);
     const thanks = document.getElementById('thanks');
     thanks.hidden = false; thanks.focus({ preventScroll: true });
-    box.scrollTop = 0; box.parentElement.scrollIntoView({ block: 'start' }); // the box's own scroll on wider screens, the page on phones
+    sheet.scrollIntoView({ block: 'start' });
   });
 
-  // ----- preselect from the home page's cards
+  // ----- preselect from the home page's plate
   let pre = new URLSearchParams(location.search).get('reading');
   if (pre === 'session') { pre = 'tarot'; form.querySelector('[name=tarot_format][value=session]').checked = true; }
   const preInput = pre && form.querySelector(`[name=reading][value="${CSS.escape(pre)}"]`);
-  if (preInput) { preInput.checked = true; apply(); }
+  if (preInput) preInput.checked = true;
+  apply();
+  show(0, { focus: false });
 })();

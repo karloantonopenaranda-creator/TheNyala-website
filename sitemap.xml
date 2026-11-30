@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TheNyala's pages for search engines. Update lastmod when a page changes; when the site moves to its own domain,
+     replace the address below (and in robots.txt and each page's canonical link). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://karloantonopenaranda-creator.github.io/TheNyala-website/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://karloantonopenaranda-creator.github.io/TheNyala-website/book.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://karloantonopenaranda-creator.github.io/TheNyala-website/contact.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+</urlset>

@@ -1,104 +1,566 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-28T20:15:00Z",
+  "generatedAt": "2026-11-24T18:00:00Z",
   "title": "Design System: TheNyala",
   "extensions": {
     "colorMeta": {
-      "forest-deep": { "role": "neutral", "displayName": "Forest Deep", "tonalRamp": ["#050d0a", "#081610", "#0c1f19", "#163327", "#244a3a", "#3c6955", "#6f9886", "#b6cfc3"] },
-      "forest-night": { "role": "neutral", "displayName": "Forest Night", "tonalRamp": ["#050c08", "#0a160f", "#0e1f16", "#172f22", "#264433", "#3f6150", "#728f80", "#b8cbbf"] },
-      "forest-shade": { "role": "neutral", "displayName": "Forest Shade", "canonical": "rgba(6, 22, 14, 0.62)" },
-      "moonlight": { "role": "primary", "displayName": "Moonlight White", "tonalRamp": ["#3b4038", "#5c6358", "#7f877a", "#a3ab9d", "#c3cabd", "#dbe1d5", "#eef3e8", "#f8fbf5"] },
-      "moonlight-muted": { "role": "neutral", "displayName": "Muted Moonlight", "canonical": "rgba(232, 239, 228, 0.9)" },
-      "moonlight-rule": { "role": "neutral", "displayName": "Bracket Rule", "canonical": "rgba(232, 238, 226, 0.38)" }
+      "collage": {
+        "role": "neutral",
+        "displayName": "Collage Paper",
+        "tonalRamp": [
+          "#2b2925",
+          "#47443d",
+          "#66625a",
+          "#87827a",
+          "#aaa59b",
+          "#cbc7bd",
+          "#edeae0",
+          "#f8f6f0"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "tonalRamp": [
+          "#1a0704",
+          "#2a0c07",
+          "#45190f",
+          "#64291a",
+          "#86412d",
+          "#ab6650",
+          "#d19c8a",
+          "#f1d9d0"
+        ]
+      },
+      "card-ink": {
+        "role": "primary",
+        "displayName": "Card Ink",
+        "tonalRamp": [
+          "#2a0a05",
+          "#4a140a",
+          "#6e1f12",
+          "#8f3424",
+          "#ae5340",
+          "#c97e6c",
+          "#e2b2a5",
+          "#f5e1db"
+        ]
+      },
+      "sepia": {
+        "role": "neutral",
+        "displayName": "Faded Sepia",
+        "tonalRamp": [
+          "#22170f",
+          "#3d2a1d",
+          "#573c2a",
+          "#6e4a33",
+          "#8f6a52",
+          "#b0917b",
+          "#d1bcac",
+          "#efe5dc"
+        ]
+      },
+      "lede-brown": {
+        "role": "neutral",
+        "displayName": "Lede Brown",
+        "tonalRamp": [
+          "#1c0f09",
+          "#33190f",
+          "#4f2c1c",
+          "#6c4331",
+          "#8d634f",
+          "#b08c7a",
+          "#d2b9ac",
+          "#f0e4dd"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Inked Hairline",
+        "canonical": "rgba(110, 31, 18, .32)"
+      },
+      "plate-paper": {
+        "role": "neutral",
+        "displayName": "Plate Paper",
+        "tonalRamp": [
+          "#2e2b25",
+          "#4c4840",
+          "#6d685e",
+          "#908a7f",
+          "#b4ada1",
+          "#d6d0c4",
+          "#faf6ee",
+          "#fdfbf7"
+        ]
+      },
+      "form-ink": {
+        "role": "neutral",
+        "displayName": "Form Ink",
+        "tonalRamp": [
+          "#1a0c08",
+          "#2b1610",
+          "#3c2118",
+          "#5a3a2f",
+          "#7c5b4f",
+          "#a08378",
+          "#c7b0a7",
+          "#ebddd8"
+        ]
+      },
+      "form-muted": {
+        "role": "neutral",
+        "displayName": "Form Muted",
+        "tonalRamp": [
+          "#221a15",
+          "#3b2e26",
+          "#56443a",
+          "#71594b",
+          "#8f7769",
+          "#ad978b",
+          "#cdbcb2",
+          "#ece2dc"
+        ]
+      },
+      "field-fill": {
+        "role": "neutral",
+        "displayName": "Field Fill",
+        "canonical": "rgba(255, 253, 247, .72)"
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "tonalRamp": [
+          "#3a3029",
+          "#5a4c41",
+          "#7c6a5b",
+          "#9b8574",
+          "#b9a391",
+          "#d0bfb1",
+          "#e5dad1",
+          "#f5efea"
+        ]
+      },
+      "chosen-fill": {
+        "role": "neutral",
+        "displayName": "Chosen Wash",
+        "tonalRamp": [
+          "#3a3227",
+          "#5c4f3e",
+          "#7f6f58",
+          "#a39075",
+          "#c4b195",
+          "#dccbb2",
+          "#efe4d1",
+          "#f9f4ea"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "Paper White on Ink"
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "tonalRamp": [
+          "#2e0907",
+          "#56120e",
+          "#7d1c16",
+          "#9c251c",
+          "#b94a3e",
+          "#d27a6f",
+          "#e8b0a8",
+          "#f8e1de"
+        ]
+      },
+      "cloth": {
+        "role": "secondary",
+        "displayName": "Dark Brown Paper",
+        "tonalRamp": [
+          "#1a0905",
+          "#2f1009",
+          "#4a1a0e",
+          "#69301f",
+          "#8c4d39",
+          "#b2765f",
+          "#d6a993",
+          "#f2dfd5"
+        ]
+      },
+      "moon": {
+        "role": "neutral",
+        "displayName": "Moon Cream",
+        "tonalRamp": [
+          "#3d3a35",
+          "#5e5a53",
+          "#827d74",
+          "#a7a197",
+          "#c8c2b8",
+          "#e2dcd2",
+          "#f6f0e6",
+          "#fcf9f4"
+        ]
+      },
+      "moon-muted": {
+        "role": "neutral",
+        "displayName": "Muted Cream",
+        "canonical": "rgba(240, 233, 222, .88)"
+      },
+      "button-fill": {
+        "role": "neutral",
+        "displayName": "Frame Fill",
+        "canonical": "rgb(36, 10, 6)"
+      },
+      "paper": {
+        "role": "secondary",
+        "displayName": "Orange Paper (page-turn sheet only)",
+        "tonalRamp": [
+          "#2e1209",
+          "#52200f",
+          "#712c17",
+          "#8f3f20",
+          "#b05e3c",
+          "#c98664",
+          "#e1b399",
+          "#f5e0d3"
+        ]
+      },
+      "scrollbar-thumb": {
+        "role": "neutral",
+        "displayName": "Scrollbar Thumb"
+      },
+      "scrollbar-track": {
+        "role": "neutral",
+        "displayName": "Scrollbar Track"
+      }
     },
     "typographyMeta": {
-      "wordmark": { "displayName": "Wordmark", "purpose": "TheNyala set horizontally at the top left, level with the menu." },
-      "display": { "displayName": "Display", "purpose": "Hero headline, two balanced lines." },
-      "body": { "displayName": "Body", "purpose": "Hero lede, max 44ch." },
-      "label": { "displayName": "Label", "purpose": "Navigation and CTA." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero headline, scaled in vw with the collage; clamp(24px, 6.3vw, 36px) at 1000px and below."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The specimen plate's title."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Guest book heading, \"Begin your reading\" (capped at 44px), \"Thank you\"."
+      },
+      "specimen-name": {
+        "displayName": "Specimen name",
+        "purpose": "Each reading's name on the plate, in card-ink."
+      },
+      "step-title": {
+        "displayName": "Step title",
+        "purpose": "Each intake step's title, in card-ink."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Prices on the plate, lining figures."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The plate lede (guest book 20px, intake line 17px)."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Who each reading is for."
+      },
+      "list": {
+        "displayName": "List",
+        "purpose": "What's included, each item with an inked four-point star."
+      },
+      "folio": {
+        "displayName": "Folio",
+        "purpose": "\"Pl. I\" in the plate's corner; figure numbers under the engravings."
+      },
+      "button-label": {
+        "displayName": "Button label",
+        "purpose": "Inside the framed buttons."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "TheNyala: 2.4vw in the collage, this size on the booking page, larger in the closing band."
+      },
+      "date-numeral": {
+        "displayName": "Date numeral",
+        "purpose": "The chosen day in the date picker; 36px on phones."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Input text and the thank-you note."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form field labels."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Hints, errors, range ends, weekday initials."
+      }
     },
     "shadows": [
-      { "name": "figure", "value": "none (backlit): canopy cast, height-sampled haze and a warm up-facing rim light baked into assets/nyala-lit.webp", "purpose": "Nyala shares the forest light instead of floating on it." },
-      { "name": "cta-lift", "value": "0 8px 22px rgba(2, 10, 4, 0.35)", "purpose": "Ghost CTA at rest; hover 0 10px 28px rgba(2, 10, 4, 0.45)." }
+      {
+        "name": "plate-lift",
+        "value": "0 1px 2px rgba(60, 30, 10, .14), 0 20px 36px rgba(60, 30, 10, .2)",
+        "purpose": "The specimen plate laid on the collage."
+      },
+      {
+        "name": "book-lift",
+        "value": "0 2px 3px rgba(26, 6, 3, .3), 0 28px 50px rgba(26, 6, 3, .3)",
+        "purpose": "The guest book cover."
+      },
+      {
+        "name": "gutter",
+        "value": "inset -30px 0 32px -22px rgba(60, 30, 10, .4), -2px 0 0 #e7e0d1, -4px 0 0 #d8d0be",
+        "purpose": "The guest book's left page gutter and leaf edges; mirrored on the right page."
+      },
+      {
+        "name": "stationery",
+        "value": "drop-shadow(0 18px 26px rgba(60, 30, 10, .16))",
+        "purpose": "The intake sheet, following its masked outline (filter)."
+      },
+      {
+        "name": "tucked-card",
+        "value": "0 10px 18px rgba(26, 6, 3, .22)",
+        "purpose": "The tarot card tucked under the plate corner."
+      },
+      {
+        "name": "frame",
+        "value": "drop-shadow(0 2px 3px rgba(26, 6, 3, .5))",
+        "purpose": "The cream button frame (filter)."
+      },
+      {
+        "name": "bar",
+        "value": "0 6px 16px rgba(60, 30, 10, .12)",
+        "purpose": "The compact bar, a strip of the collage paper lifted just off the page."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px rgba(110, 31, 18, .14)",
+        "purpose": "Field focus ring; the current progress point uses 5px."
+      }
     ],
     "motion": [
-      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "CTA hover fill and icon turn." }
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Button fill, star turn, compact bar in, chip badge."
+      },
+      {
+        "name": "ease-progress",
+        "value": "cubic-bezier(.65, 0, .25, 1)",
+        "purpose": "The progress line inking forward (0.8s)."
+      },
+      {
+        "name": "pen",
+        "value": "power2.inOut",
+        "purpose": "GSAP ease for drawn strokes: buttons across (0.7s), engravings sketched (1.1s), ledger (1.4s)."
+      },
+      {
+        "name": "write-letter",
+        "value": "0.025s",
+        "purpose": "Stagger between letters of headings."
+      },
+      {
+        "name": "write-word",
+        "value": "0.03s",
+        "purpose": "Stagger between words of other text."
+      },
+      {
+        "name": "piece-stagger",
+        "value": "0.12s",
+        "purpose": "Between pieces arriving together; start at top 90%."
+      },
+      {
+        "name": "unfold",
+        "value": "0.5s power3.out, 14px rise",
+        "purpose": "Intake steps and new questions appearing; a 0.2s fade with reduced motion."
+      },
+      {
+        "name": "page-sheet",
+        "value": "0.46s cubic-bezier(.7, 0, .25, 1) out; 0.75s cubic-bezier(.65, 0, .2, 1) lift",
+        "purpose": "The orange sheet between pages; a cross-fade with reduced motion."
+      },
+      {
+        "name": "glide",
+        "value": "1.3s, 1 - (1 - t)^4",
+        "purpose": "Same-page links via Lenis."
+      },
+      {
+        "name": "magnet",
+        "value": "reach 40px, pull 14%, max 6px, 0.6s power3.out",
+        "purpose": "Framed buttons lean to a mouse; never touch or reduced motion."
+      }
     ],
     "breakpoints": [
-      { "name": "narrow", "value": "900px" },
-      { "name": "phone", "value": "560px" }
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "close-stack",
+        "value": "720px"
+      },
+      {
+        "name": "book-stack",
+        "value": "820px"
+      },
+      {
+        "name": "narrow-nav",
+        "value": "900px"
+      },
+      {
+        "name": "hero-stack",
+        "value": "1000px"
+      },
+      {
+        "name": "plate-stack",
+        "value": "1100px"
+      }
     ]
   },
   "components": [
     {
-      "name": "Offer Card",
-      "kind": "card",
-      "refersTo": "components.offer-card",
-      "description": "One reading on the pricing page: price, name, description, what's included with leaf bullets, and a full-width CTA. On the site, js/vines.js adds growing ivy at two corners.",
-      "html": "<div class=\"ds-offer\"><p class=\"ds-price\">Price coming soon</p><h3>Tarot Reading</h3><p class=\"ds-desc\">A focused spread for the question on your mind, read live with you.</p><ul><li>Live one-to-one video call</li><li>Built around your questions</li></ul><a href=\"#\">Choose this reading</a></div>",
-      "css": ".ds-offer { width: 260px; padding: 30px 26px 26px; background: rgba(12,30,20,.92); border: 1px solid rgba(232,238,226,.2); border-radius: 6px; box-shadow: 0 18px 40px rgba(2,10,6,.35); color: #eef3e8; font: 400 14.5px/1.5 'Hanken Grotesk', system-ui, sans-serif; transition: transform .6s cubic-bezier(.16,1,.3,1), border-color .4s; } .ds-offer:hover { transform: translateY(-5px); border-color: rgba(232,238,226,.36); } .ds-price { margin: 0 0 18px; font-size: 23px; font-weight: 300; } .ds-offer h3 { margin: 0 0 8px; font-size: 21px; font-weight: 500; } .ds-desc { margin: 0 0 18px; color: rgba(232,239,228,.8); } .ds-offer ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 10px; font-size: 14px; } .ds-offer li { padding-left: 22px; position: relative; } .ds-offer li::before { content: ''; position: absolute; left: 0; top: .25em; width: 13px; height: 13px; border-radius: 0 100% 0 100%; background: #94c86a; } .ds-offer a { display: flex; justify-content: center; padding: 10px 16px; border: 1px solid rgba(232,238,226,.45); border-radius: 3px; color: #eef3e8; text-decoration: none; font-size: 14px; background: rgba(20,40,25,.45); } .ds-offer a:hover { background: rgba(232,238,226,.14); border-color: rgba(232,238,226,.8); } .ds-offer a:focus-visible { outline: 1px solid #eef3e8; outline-offset: 4px; }"
-    },
-    {
-      "name": "Ghost CTA",
+      "name": "Fine flourish button",
       "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "The single primary action: a moonlight hairline frame on dark frosted fill.",
-      "html": "<a class=\"ds-cta\" href=\"#book\">Find Your Path <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1.5c.4 3.3 2.2 5.1 5.5 5.5-3.3.4-5.1 2.2-5.5 5.5-.4-3.3-2.2-5.1-5.5-5.5 3.3-.4 5.1-2.2 5.5-5.5Z\" fill=\"currentColor\"/></svg></a>",
-      "css": ".ds-cta { display: inline-flex; align-items: center; gap: 10px; padding: 10px 13px 10px 16px; border-radius: 3px; font: 400 14px/1.2 'Hanken Grotesk', system-ui, sans-serif; letter-spacing: .01em; color: #eef3e8; text-decoration: none; border: 1px solid rgba(232,238,226,.45); background: rgba(20,40,25,.45); backdrop-filter: blur(6px); box-shadow: 0 8px 22px rgba(2,10,4,.35); transition: background .35s cubic-bezier(.16,1,.3,1), border-color .35s, box-shadow .35s; } .ds-cta svg { width: 14px; height: 14px; transition: rotate .6s cubic-bezier(.16,1,.3,1); } .ds-cta:hover { background: rgba(232,238,226,.14); border-color: rgba(232,238,226,.8); box-shadow: 0 10px 28px rgba(2,10,4,.45); } .ds-cta:hover svg { rotate: 90deg; } .ds-cta:focus-visible { outline: 1px solid #eef3e8; outline-offset: 4px; }"
+      "refersTo": "button-framed",
+      "description": "Fine flourish: the original matte ornamental border with a transparent center showing the page background. Centered Anaktoria labels; no stars or shadows. Rust ink on light paper, cream ink on the dark footer. Hover traces deeper ink from both ends and lifts 2px; keyboard focus shares the response and touch presses compress gently. Reduced motion keeps the ink feedback without movement.",
+      "html": "<svg class=\"button-filter-defs\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <filter id=\"button-rust-ink\" color-interpolation-filters=\"sRGB\"><feFlood flood-color=\"#6e1f12\"/><feComposite in2=\"SourceAlpha\" operator=\"in\"/></filter>\n  <filter id=\"button-cream-ink\" color-interpolation-filters=\"sRGB\"><feFlood flood-color=\"#f6f0e6\"/><feComposite in2=\"SourceAlpha\" operator=\"in\"/></filter>\n  <filter id=\"button-deep-ink\" color-interpolation-filters=\"sRGB\"><feFlood flood-color=\"#2a0c07\"/><feComposite in2=\"SourceAlpha\" operator=\"in\"/></filter>\n  <filter id=\"button-light-ink\" color-interpolation-filters=\"sRGB\"><feFlood flood-color=\"#fffaf0\"/><feComposite in2=\"SourceAlpha\" operator=\"in\"/></filter>\n</defs></svg><a class=\"ds-framed\" href=\"#\">Choose this reading</a>",
+      "css": ".button-filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }\n.ds-framed { --h: 54px; --cap: calc(var(--h) * .578); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; height: var(--h); padding: 0 calc(var(--cap) + 6px); border: 0; background: transparent; font: 400 19px/1.1 Anaktoria, Georgia, serif; font-synthesis: none; font-variant-ligatures: no-contextual; white-space: nowrap; color: #6e1f12; text-decoration: none; text-shadow: none; box-shadow: none; }\n.ds-framed::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-style: solid; border-color: transparent; border-width: 0 var(--cap); border-image: url('assets/button-frame.webp') 0 104 fill / 0 var(--cap) / 0 stretch; }\n.ds-framed::after { filter: url('#button-rust-ink'); }\n.ds-framed:focus-visible { outline: 2px solid #6e1f12; outline-offset: 6px; }\n\n.ds-framed {\n  --button-hover-ink: url('#button-deep-ink'); --button-hover-color: #2a0c07;\n  transition: color .18s ease, translate .22s cubic-bezier(.16, 1, .3, 1), scale .15s ease;\n}\n.ds-framed::before {\n  content: \"\"; position: absolute; inset: 0; z-index: 1; pointer-events: none;\n  border: solid transparent; border-width: 0 var(--cap);\n  border-image: url(\"../assets/button-frame.webp\") 0 104 fill / 0 var(--cap) / 0 stretch;\n  filter: var(--button-hover-ink);\n  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);\n  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);\n  -webkit-mask-position: left center, right center; mask-position: left center, right center;\n  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;\n  -webkit-mask-size: 0% 100%, 0% 100%; mask-size: 0% 100%, 0% 100%;\n  transition: mask-size .28s cubic-bezier(.16, 1, .3, 1), -webkit-mask-size .28s cubic-bezier(.16, 1, .3, 1);\n}\n@media (hover: hover) and (pointer: fine) {\n  .ds-framed:hover { color: var(--button-hover-color); translate: 0 -2px; }\n  .ds-framed:hover::before { -webkit-mask-size: 51% 100%, 51% 100%; mask-size: 51% 100%, 51% 100%; }\n}\n.ds-framed:focus-visible { color: var(--button-hover-color); translate: 0 -2px; }\n.ds-framed:is(:focus-visible, :active, .is-pressed)::before { -webkit-mask-size: 51% 100%, 51% 100%; mask-size: 51% 100%, 51% 100%; }\n.ds-framed:is(:active, .is-pressed) { color: var(--button-hover-color); translate: 0 0; scale: .985; }\n@media (prefers-reduced-motion: reduce) {\n  html:not(.is-motion-demo) .ds-framed { translate: none; scale: none; transition: color .12s ease; }\n  html:not(.is-motion-demo) .ds-framed::before { transition: none; }\n  html.is-motion-demo .ds-framed { transition-duration: .18s, .22s, .15s !important; }\n  html.is-motion-demo .ds-framed::before { transition-duration: .28s !important; }\n}\n\n"
     },
     {
-      "name": "Dot Navigation",
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "colors.card-ink",
+      "description": "Secondary moves on the paper: Compare the readings, Back, the guest book link.",
+      "html": "<a class=\"ds-link\" href=\"#\">Compare the readings</a>",
+      "css": ".ds-link { display: inline-flex; align-items: center; min-height: 44px; font: 400 18px Anaktoria, Georgia, serif; font-variant-ligatures: no-contextual; color: #6e1f12; text-decoration: underline; text-decoration-color: rgba(110,31,18,.4); text-underline-offset: 6px; transition: text-decoration-color .2s; } .ds-link:hover { text-decoration-color: currentColor; } .ds-link:focus-visible { outline: 2px solid #6e1f12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Light field with dark ink on the intake stationery; card-ink focus ring.",
+      "html": "<label class=\"ds-field\"><span>Preferred name</span><input placeholder=\"Your name\"><small>Your reader will use this to confirm the details.</small></label>",
+      "css": ".ds-field { display: grid; gap: 7px; width: 300px; font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-field span { font-size: 14px; font-weight: 500; color: #3c2118; } .ds-field small { font-size: 12.5px; line-height: 1.45; color: #71594b; } .ds-field input { padding: 11px 14px; font: inherit; font-size: 16px; color: #2a0c07; background: rgba(255,253,247,.8); border: 1px solid #b9a391; border-radius: 3px; transition: border-color .25s, box-shadow .25s; } .ds-field input::placeholder { color: #7d6c60; } .ds-field input:hover { border-color: #8e6b56; } .ds-field input:focus { outline: none; border-color: #6e1f12; box-shadow: 0 0 0 3px rgba(110,31,18,.14); } .ds-field input[aria-invalid='true'] { border-color: #9c251c; }"
+    },
+    {
+      "name": "Reading Pick",
+      "kind": "custom",
+      "refersTo": "pick",
+      "description": "A radio choice of reading with its engraving, name in Anaktoria and format; chosen gets the warm wash and a doubled card-ink border.",
+      "html": "<label class=\"ds-pick\"><input type=\"radio\" name=\"ds-r\" checked><span><i></i><b>Digital Tarot Reading</b><small>PDF and audio, or live for 30 minutes</small></span></label>",
+      "css": ".ds-pick { position: relative; display: block; width: 440px; cursor: pointer; } .ds-pick input { position: absolute; opacity: 0; } .ds-pick span { display: grid; grid-template-columns: 64px 1fr 20px; grid-template-rows: auto auto; column-gap: 18px; align-items: center; padding: 8px 16px; background: rgba(255,253,247,.72); border: 1px solid #b9a391; border-radius: 3px; transition: border-color .25s, background .25s, box-shadow .25s; } .ds-pick i { grid-row: 1 / 3; height: 42px; border-bottom: 1px dotted #6e1f12; } .ds-pick b { align-self: end; font: 400 21px/1.15 Anaktoria, Georgia, serif; color: #2a0c07; } .ds-pick small { align-self: start; font: 400 13.5px 'Hanken Grotesk', system-ui, sans-serif; color: #71594b; } .ds-pick span::after { content: ''; grid-column: 3; grid-row: 1 / 3; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #8e6b56; } .ds-pick:hover span { border-color: #6e1f12; } .ds-pick input:checked + span { background: #efe4d1; border-color: #6e1f12; box-shadow: inset 0 0 0 1px #6e1f12; } .ds-pick input:checked + span::after { border-color: #6e1f12; background: radial-gradient(circle, #6e1f12 0 4px, transparent 4.5px); } .ds-pick input:focus-visible + span { outline: 2px solid #6e1f12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Priority Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Near-square chips; the order tapped is the order of importance, shown as a card-ink badge.",
+      "html": "<div class=\"ds-chips\"><button type=\"button\" aria-pressed=\"true\" data-rank=\"1\">Career and purpose</button><button type=\"button\">Love and relationships</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 9px; } .ds-chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 13px; font: 400 14px 'Hanken Grotesk', system-ui, sans-serif; color: #3c2118; background: rgba(255,253,247,.72); border: 1px solid #b9a391; border-radius: 3px; cursor: pointer; transition: background .25s, border-color .25s; } .ds-chips button:hover { border-color: #6e1f12; } .ds-chips button[aria-pressed='true'] { background: #efe4d1; border-color: #6e1f12; } .ds-chips button[data-rank]::before { content: attr(data-rank); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 3px; background: #6e1f12; color: #fffaf0; font-size: 11px; font-weight: 500; } .ds-chips button:focus-visible { outline: 2px solid #6e1f12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Progress Line",
       "kind": "nav",
-      "refersTo": "nav-link",
-      "description": "Top-right links separated by small moonlight dots.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#readings\">Readings</a><a href=\"#draw\">Daily Card</a><a href=\"#about\">About</a><a href=\"#voices\">Reviews</a></nav>",
-      "css": ".ds-nav { display: flex; align-items: center; background: #0c1f19; padding: 8px; } .ds-nav a { position: relative; padding: 8px 13px; font: 400 14px 'Hanken Grotesk', system-ui, sans-serif; letter-spacing: .01em; color: rgba(238,243,233,.9); text-decoration: none; text-shadow: 0 1px 10px rgba(2,12,6,.55); transition: color .3s; } .ds-nav a + a::before { content: ''; position: absolute; left: -1.5px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: rgba(232,238,226,.45); } .ds-nav a:hover { color: #eef3e8; } .ds-nav a:focus-visible { outline: 1px solid #eef3e8; outline-offset: 4px; }"
+      "refersTo": "progress-point",
+      "description": "The intake's steps as points on an inked line: done filled, current ringed, ahead open; the ink scales forward as steps are reached.",
+      "html": "<nav class=\"ds-progress\" style=\"--done:.25\"><div class=\"ds-track\"><span></span></div><ol><li class=\"is-done\"><button>Your reading</button></li><li class=\"is-now\"><button>About you</button></li><li><button disabled>Your questions</button></li><li><button disabled>Your date</button></li><li><button disabled>Check and send</button></li></ol></nav>",
+      "css": ".ds-progress { --n: 5; position: relative; width: 620px; background: #edeae0; padding: 12px 0; } .ds-track { position: absolute; top: 21px; left: calc(50% / var(--n)); right: calc(50% / var(--n)); height: 1px; background: rgba(110,31,18,.32); } .ds-track span { position: absolute; inset: -.5px 0 auto; height: 2px; background: #6e1f12; transform-origin: left; transform: scaleX(var(--done)); transition: transform .8s cubic-bezier(.65,0,.25,1); } .ds-progress ol { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } .ds-progress li { display: grid; justify-items: center; } .ds-progress button { display: grid; justify-items: center; gap: 9px; min-height: 44px; font: 400 16px/1.2 Anaktoria, Georgia, serif; color: #6e4a33; background: none; border: 0; cursor: pointer; } .ds-progress button::before { content: ''; width: 19px; height: 19px; border-radius: 50%; border: 1px solid #6e1f12; background: #edeae0; transition: background .3s, box-shadow .3s; } .ds-progress .is-done button::before { background: #6e1f12; } .ds-progress .is-done button:hover { color: #6e1f12; text-decoration: underline; text-underline-offset: 4px; } .ds-progress .is-now button { color: #2a0c07; } .ds-progress .is-now button::before { border-width: 2px; background: #f7f2e7; box-shadow: 0 0 0 5px rgba(110,31,18,.14); } .ds-progress button:disabled { cursor: default; } .ds-progress button:focus-visible { outline: 2px solid #6e1f12; outline-offset: 3px; }"
     },
     {
-      "name": "Corner Bracket Frame",
-      "kind": "custom",
-      "refersTo": "spacing.bracket",
-      "description": "Four hairline corners marking a reading zone without boxing it.",
-      "html": "<div class=\"ds-frame\"><span class=\"tl\"></span><span class=\"tr\"></span><span class=\"bl\"></span><span class=\"br\"></span><p>The stars remember what you've forgotten.</p></div>",
-      "css": ".ds-frame { position: relative; padding: 28px 32px; background: #0c1f19; color: #eef3e8; font: 300 22px/1.2 'Hanken Grotesk', system-ui, sans-serif; } .ds-frame span { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(232,238,226,.38); } .ds-frame .tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; } .ds-frame .tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; } .ds-frame .bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; } .ds-frame .br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; } .ds-frame p { margin: 0; }"
+      "name": "Specimen Caption",
+      "kind": "card",
+      "refersTo": "typography.specimen-name",
+      "description": "One reading on the specimen plate: figure number, name, who it's for, price, format, then what's included under an inked rule. Shown on a slice of plate paper with the printer's double rule.",
+      "html": "<div class=\"ds-plate\"><p class=\"ds-folio\">Pl. I</p><p class=\"ds-fig\">Fig. II.</p><h3>Birth Chart Reading</h3><p class=\"ds-for\">For understanding your patterns, your strengths and your timing.</p><p class=\"ds-price\">Price coming soon</p><p class=\"ds-format\">PDF and audio recording</p><div class=\"ds-notes\"><p>What's included</p><ul><li>Your birth chart, read for you</li><li>An audio recording of your reading</li></ul></div></div>",
+      "css": ".ds-plate { position: relative; width: 360px; padding: 56px 44px 40px; background: #faf6ee; box-shadow: 0 1px 2px rgba(60,30,10,.14), 0 20px 36px rgba(60,30,10,.2); font-family: Anaktoria, Georgia, serif; font-variant-ligatures: no-contextual; } .ds-plate::before { content: ''; position: absolute; inset: 14px; border: 1px solid rgba(110,31,18,.42); outline: 1px solid rgba(110,31,18,.2); outline-offset: -5px; pointer-events: none; } .ds-folio { position: absolute; top: 26px; right: 32px; margin: 0; font-size: 15px; letter-spacing: .1em; color: #6e4a33; } .ds-fig { margin: 0 0 18px; font-size: 15px; letter-spacing: .06em; color: #6e4a33; } .ds-plate h3 { margin: 0 0 10px; font-weight: 400; font-synthesis: none; font-size: 30px; line-height: 1.12; color: #6e1f12; } .ds-for { margin: 0 0 18px; font-size: 18.5px; line-height: 1.45; color: #4f2c1c; } .ds-price { margin: 0; font-size: 27px; line-height: 1.1; color: #2a0c07; font-variant-numeric: lining-nums; } .ds-format { margin: 6px 0 22px; font-size: 16px; color: #6e4a33; } .ds-notes { padding-top: 18px; border-top: 1px solid rgba(110,31,18,.32); } .ds-notes p { margin: 0 0 10px; font-size: 18px; color: #6e1f12; } .ds-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .ds-notes li { position: relative; padding-left: 22px; font-size: 16.5px; line-height: 1.38; color: #3a2215; } .ds-notes li::before { content: ''; position: absolute; left: 2px; top: .38em; width: 10px; height: 10px; background: #6e1f12; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }"
     },
     {
-      "name": "Wordmark",
+      "name": "Closing Band",
       "kind": "custom",
-      "refersTo": "typography.wordmark",
-      "description": "TheNyala in the hand-drawn brand font, top left, level with the menu.",
-      "html": "<p class=\"ds-wordmark\">TheNyala</p>",
-      "css": "@font-face { font-family: 'The Nyala Font'; src: url('assets/fonts/TheNyalaFont-Regular.ttf') format('truetype'); } .ds-wordmark { display: inline-flex; align-items: center; height: 40px; margin: 0; padding: 12px 20px; background: #0c1f19; font: 400 34px/1 'The Nyala Font', 'Hanken Grotesk', system-ui, sans-serif; color: rgba(232,238,226,.9); white-space: nowrap; }"
+      "refersTo": "close-band",
+      "description": "The client's dark brown paper as the page's end: wordmark, one line, cream links.",
+      "html": "<footer class=\"ds-close\"><p class=\"ds-mark\">TheNyala</p><p class=\"ds-line\">One-to-one tarot and birth-chart readings, prepared from what you share.</p><nav><a href=\"#\">Readings</a><a href=\"#\">Reviews</a></nav></footer>",
+      "css": ".ds-close { width: 560px; padding: 48px 40px 28px; background: #4a1a0e url('assets/collage/cloth.webp') center / cover; color: #f6f0e6; font-family: Anaktoria, Georgia, serif; } .ds-mark { margin: 0 0 12px; font-size: 40px; line-height: 1; } .ds-line { margin: 0; max-width: 40ch; font-size: 19px; line-height: 1.45; color: rgba(240,233,222,.84); font-variant-ligatures: no-contextual; } .ds-close nav { display: flex; gap: 28px; margin-top: 36px; } .ds-close a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; color: rgba(240,233,222,.88); text-decoration: underline transparent; text-underline-offset: 6px; transition: text-decoration-color .2s, color .2s; } .ds-close a:hover { color: #f6f0e6; text-decoration-color: currentColor; } .ds-close a:focus-visible { outline: 2px solid #f6f0e6; outline-offset: 3px; }"
     }
   ],
   "narrative": {
-    "northStar": "Nyala in the Glade",
-    "overview": "The first screen is a single image: Nyala, the brand spirit, standing large and centred before an anime-style painted pine forest, with sunlight glowing through the treetops, floating sparkles of light and bright grass below. Nyala is the focal point; the forest is the world she stands in. Around her, the interface is quiet signage: thin moonlight type, a vertical wordmark, hairline corner brackets, and one small framed button. The mood is hushed and unhurried. There are no decorative props, glows or particle effects added by the interface; the painting supplies the light and mood, and Nyala supplies the focus. Type is light and sparse.",
+    "northStar": "The Collage, All the Way Down",
+    "overview": "The landing hero is the client's collage: Nyala over a Vitruvian drawing on pale, coffee-stained paper. Since 24 November 2026 that paper is the ground of every page. Its lower edge fades into a seamless tile cut from its own plain paper (`assets/collage/paper.webp`), and everything below is laid on it the way the collage layers things: stains cut from the collage itself, a heavy book-page sheet, a tarot card tucked under a corner. Ink is rust and deep brown. Nothing on the paper is a web \"card\".\n\nEach section is a real object from that desk. Readings and Offerings is one naturalist's specimen plate, printed from the client's caterpillar, chrysalis and butterfly engravings and joined by a dotted growth line. Reviews is an open guest book whose cover is the client's dark brown paper; its right page is ruled and blank until real, permission-approved reflections exist. The page closes on a band of the same dark brown paper. The booking page is the client's ornamental intake stationery holding one step at a time, under an inked progress line.\n\nThe site is written as much as drawn: headings ink in letter by letter, engravings are sketched in, lines are drawn across, all as in-place reveals. Density is generous and bookish. Anaktoria carries the voice; a quiet grotesk carries the form fields.",
     "keyCharacteristics": [
-      "An anime-style painted forest as the ground, lightly shaded at the top, sides and lower band, bright and glowing at the centre",
-      "Nyala large, sharp and centred, the only focal element",
-      "The Nyala Font, a hand-drawn storybook script, for the wordmark and headline; a light grotesk for everything else",
-      "Hairline corner brackets frame the reading zone",
-      "No props, glows or ambient animation in the hero"
+      "The landing collage's own paper (collage) as the ground on both pages, with real stains cut from the collage laid on it in multiply",
+      "The client's engravings, intake stationery, dark brown paper and button frame as the only materials; no invented illustration",
+      "One rust ink (card-ink) for engravings, rules, chosen states and the progress line; deep brown (night) for text",
+      "Orange paper reduced to an accent: only the sheet that turns between pages",
+      "Anaktoria for every heading, caption, price and button; Hanken Grotesk only inside the form",
+      "Scroll writing (GSAP + ScrollTrigger), Lenis scrolling, a compact bar, a page sheet and ink-trace buttons"
     ],
     "rules": [
-      { "name": "The Painting Carries the Colour Rule", "body": "Colour comes from the forest painting and from Nyala herself. The interface adds no accent colour, glow or tint.", "section": "colors" },
-      { "name": "The No-Accent-Button Rule", "body": "The primary action is a moonlight hairline frame on a dark frosted fill, not a coloured button.", "section": "colors" },
-      { "name": "The Script Is a Voice Rule", "body": "The Nyala Font sets only the wordmark and headlines; body copy, labels, buttons and numbers stay in Hanken Grotesk. One weight, no synthesised bold or light.", "section": "typography" },
-      { "name": "The No-Kicker Rule", "body": "No eyebrow or kicker labels above headings. The headline speaks for itself.", "section": "typography" },
-      { "name": "The One Figure Rule", "body": "Nyala is the only figure in the hero. Anything else belongs to the painting or the interface layer, never between.", "section": "elevation" }
+      {
+        "name": "The Collage Paper Rule",
+        "body": "Every page is laid on the collage paper. A new section never introduces its own background colour; it lays one of the client's papers on the collage (plate paper, intake stationery, dark brown cloth) as an object with an edge and a shadow.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ink Rule",
+        "body": "Card-ink is the only accent. Selected, done, focused and linked all use it; no second accent colour, glow or gradient enters the interface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Orange Is a Page-Turn Rule",
+        "body": "The orange paper appears only as the sheet that slides between pages (`assets/Background/Orange Background.png`). It is not a section ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Paper Is a Cover Rule",
+        "body": "The client's dark brown paper is used as a cover: the guest book's boards and the closing band. Cream type belongs only on it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Real Stains Rule",
+        "body": "Ground marks are cut from the client's collage by `tools/build-collage-assets.mjs` (paper colour divided out, laid with `mix-blend-mode: multiply`, decorative and pointer-transparent), with a provenance `.json` beside each. Reuse them turned or mirrored; never paint new ones.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Voice Rule",
+        "body": "Anaktoria sets every heading, title, caption, price, list on the paper, link and button label. Hanken Grotesk is confined to form controls, labels, hints and summary values. The Nyala Font is no longer used.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single Weight Rule",
+        "body": "Anaktoria has one weight: never fake bold or light (`font-synthesis: none`). Its contextual alternates stay off at text sizes (`font-variant-ligatures: no-contextual`), because they swap in swash endings that read as stray dots. Use lining figures where a number stands alone and large (prices, the date).",
+        "section": "typography"
+      },
+      {
+        "name": "The Folio, Not Eyebrow Rule",
+        "body": "A plate number is a corner folio (\"Pl. I\"), and a figure number is the caption under its engraving. Nothing is set as a small label above a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Laid-On Rule",
+        "body": "Only objects laid on the paper (a sheet, a book, a card, the stationery, a frame) cast shadows. Text, rules, stains and engravings are printed into the paper and have none.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do keep interface type in moonlight white, at weights 200–400.",
-      "Do keep the forest bright and glowing at the centre, behind Nyala; shade only where text sits.",
-      "Do shade the painting where type sits (top edge, sides, lower band) rather than boxing the type.",
-      "Do frame reading zones with hairline corner brackets rather than boxes or cards."
+      "Do lay every new section on the collage paper as an object made from one of the client's papers, with an edge and a warm shadow from the Shadow Vocabulary.",
+      "Do use card-ink for every chosen, done, focused and linked state, and night for text.",
+      "Do set headings, captions, prices, lists and button labels in Anaktoria with `font-synthesis: none` and contextual alternates off; keep Hanken Grotesk to form controls.",
+      "Do use the matte Fine flourish button for actions and text links for secondary moves; keep the center transparent and use cream ink on dark grounds.",
+      "Do cut new ground marks from the client's collage with `tools/build-collage-assets.mjs` and keep a provenance `.json` beside every shipping raster.",
+      "Do keep proof honest: \"Price coming soon\" until prices exist, and the guest book blank until real, permission-approved reflections exist.",
+      "Do let new pieces be written in by `js/ink.js` as in-place reveals, and give every moving effect a reduced-motion form."
     ],
     "donts": [
-      "Don't add props, glows, particles or ambient animation to the hero.",
-      "Don't use gradient text, kicker labels or coloured accent buttons in this world.",
-      "Don't place copy over Nyala; size her so she clears the headline.",
-      "Don't carry the legacy section styles (Plus Jakarta Sans headings, pill buttons, rounded cards, shimmer text) into new surfaces."
+      "Don't give a section an orange or dark brown ground; orange is only the page-turn sheet, dark brown only a cover or the closing band.",
+      "Don't invent review quotes, names, avatars, photos or ratings.",
+      "Don't set a small label above a heading; a plate number is a corner folio, a figure number a caption under its figure.",
+      "Don't use hard offset shadows, cool grey shadows, glows or gradient text.",
+      "Don't recolour or redraw the client's artwork; the button frame's matte rust tint is approved, retaining its original contour.",
+      "Don't bring back the retired pieces (three pricing leaves, review scrolls and avatars, the colored card fan, the long scroll-box intake, the embossed symbol layer, the rust-paper ground) without the client asking.",
+      "Don't use pill shapes or rounded web cards."
     ]
   }
 }
