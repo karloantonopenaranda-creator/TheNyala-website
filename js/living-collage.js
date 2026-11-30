@@ -6,7 +6,7 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const fullDemo=new URLSearchParams(location.search).get('full-motion')==='1';
   root.classList.toggle('is-motion-demo',fullDemo);
-  const allowsMotion=()=>fullDemo||!reduced.matches;
+  const allowsMotion=()=>window.NyalaExperience?window.NyalaExperience.allowsMotion():fullDemo||!reduced.matches;
   const shared=window.NyalaMotion ||= {};
   const controller=shared.livingCollage={ready:false,allowsMotion};
   const {gsap,ScrollTrigger}=window;
@@ -26,7 +26,7 @@
   let videoFrame=0;
   function syncVideos(){
     videoFrame=0;let active=null,most=100;
-    if(!document.hidden)for(const video of videos){
+    if(!document.hidden&&!window.NyalaExperience?.paused)for(const video of videos){
       if(!allowsMotion()&&!alwaysPlays(video))continue;
       const r=(video.closest('section')||video).getBoundingClientRect();
       const visible=Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top));
@@ -36,11 +36,12 @@
   }
   function scheduleVideos(){if(!videoFrame)videoFrame=requestAnimationFrame(syncVideos);}
   addEventListener('scroll',scheduleVideos,{passive:true});addEventListener('resize',scheduleVideos);
-  document.addEventListener('visibilitychange',syncVideos);reduced.addEventListener('change',syncVideos);syncVideos();
+  document.addEventListener('visibilitychange',syncVideos);reduced.addEventListener('change',syncVideos);document.addEventListener('nyala-motion-change',syncVideos);syncVideos();
   if(!gsap){controller.ready=true;return;}
 
   function reveal(el,{art=false,delay=0,duration=.85}={}){
     if(!el||el.closest('[hidden]'))return;
+    if(window.NyalaExperience&&el.closest('.hero,.readings,.guestbook')){gsap.set(el,{clearProps:'opacity,visibility,transform,filter,clipPath'});return;}
     const move=allowsMotion();
     gsap.fromTo(el,move?{opacity:.2,y:art?20:12,rotation:art?-.8:0}:{opacity:.8},{
       opacity:1,y:0,rotation:0,duration:move?duration:.16,delay:move?delay:0,ease:'power3.out',
@@ -103,12 +104,6 @@
       gsap.fromTo(video,{scale:overscan,yPercent:.6},{scale:overscan,yPercent:-.8,ease:'none',
         scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:.8,invalidateOnRefresh:true}});
     }
-    const shell=document.querySelector('.book-shell');
-    if(shell&&fine){
-      const rx=gsap.quickTo(shell,'rotationX',{duration:.65,ease:'power3.out'}),ry=gsap.quickTo(shell,'rotationY',{duration:.65,ease:'power3.out'});
-      listen(shell,'pointermove',e=>{if(e.pointerType!=='mouse'||!allowsMotion())return;const r=shell.getBoundingClientRect();rx(-(e.clientY-r.top-r.height/2)/r.height*1.5);ry((e.clientX-r.left-r.width/2)/r.width*2);});
-      listen(shell,'pointerleave',()=>{rx(0);ry(0);});
-    }
     return()=>listeners.forEach(remove=>remove());
   });
 
@@ -138,5 +133,5 @@
   function redraw(){cancelAnimationFrame(growthFrame);growthFrame=requestAnimationFrame(drawGrowth);}
   if(sheet)new ResizeObserver(redraw).observe(sheet);
   reduced.addEventListener('change',redraw);
-  document.fonts.ready.then(()=>{if(hero)heroArrival();drawGrowth();ScrollTrigger?.refresh();controller.ready=true;});
+  document.fonts.ready.then(()=>{if(hero&&!window.NyalaExperience)heroArrival();drawGrowth();ScrollTrigger?.refresh();controller.ready=true;});
 })();

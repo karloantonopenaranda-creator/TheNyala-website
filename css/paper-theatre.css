@@ -1,0 +1,42 @@
+/* Selected Paper Theatre and metamorphosis, layered over the existing layout. */
+.hero-word { white-space:nowrap; display:inline-block; }
+.hero-glyph,.hero-glyph-inner { display:inline-block; }
+.hero-glyph-inner { transform-origin:50% 100%; }
+.hero-frame { z-index:2; }
+.scene-stage { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; visibility:hidden; }
+.scene-carrier { position:absolute; left:0; top:0; width:0; height:0; }
+.scene-object { position:absolute; left:0; top:0; }
+.scene-larva { width:260px; height:106px; margin:-53px 0 0 -130px; }
+.scene-larva svg { width:100%; height:100%; overflow:visible; }
+.scene-cocoon { width:150px; height:214px; margin:-107px 0 0 -75px; opacity:0; }
+.scene-cocoon svg { width:100%; height:100%; overflow:visible; }
+.scene-moth { width:270px; height:163px; margin:-81.5px 0 0 -135px; opacity:0; perspective:600px; }
+.scene-moth .butterfly { width:100%; height:100%; }
+.scene-moth .butterfly-wing { animation:none!important; }
+.scene-thread { width:250px; height:250px; overflow:visible; fill:none; stroke:#8c5038; stroke-width:1.5; }
+.scene-silk { width:250px; height:250px; margin:-125px 0 0 -125px; }
+.scene-thread path { stroke-dasharray:1; stroke-dashoffset:1; }
+
+.scene-still .caterpillar-crawl,.scene-still .caterpillar-leg,.scene-still .butterfly-wing { animation-play-state:paused!important; }
+@media(max-width:640px){.scene-larva{width:210px;height:85px;margin:-42.5px 0 0 -105px}.scene-cocoon{width:120px;height:171px;margin:-85.5px 0 0 -60px}.scene-moth{width:210px;height:127px;margin:-63.5px 0 0 -105px}}
+/* Finite paper choreography layered over the unchanged Nyala layout. */
+.paper-hero-stage { position:absolute; z-index:1; pointer-events:none; perspective:1400px; perspective-origin:50% 50%; visibility:hidden; }
+.paper-panel { position:absolute; top:0; height:100%; background-repeat:no-repeat; backface-visibility:hidden; transform-style:preserve-3d; box-shadow:8px 8px 24px rgba(42,12,7,.16); }
+.paper-panel::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(69,36,20,var(--crease,.2)),transparent 45%,rgba(69,36,20,var(--crease,.2))); pointer-events:none; }
+.paper-is-folding .hero-video,.paper-is-folding::before { opacity:0!important; }
+.paper-theatre .hero-frame { z-index:3; }
+.paper-theatre .plate { perspective:2000px; }
+.paper-theatre .plate-sheet { transform-origin:center top; }
+.book-butterfly-flock { position:absolute; inset:0; z-index:8; pointer-events:none; visibility:hidden; }
+.book-butterfly { position:absolute; left:0; top:0; aspect-ratio:800 / 482; pointer-events:none; }
+.book-butterfly .butterfly { display:block; width:100%; height:100%; perspective:500px; }
+.book-butterfly .butterfly-wing { animation:none!important; }
+.paper-local-stage { position:absolute; pointer-events:none; z-index:15; width:260px; height:210px; perspective:850px; visibility:hidden; }
+.paper-local-leaf { position:absolute; top:0; bottom:0; width:50%; background:#f4eee3 url('../assets/collage/plate-paper.webp') center / 300px; box-shadow:0 7px 15px #2a0c0726; border-block:1px solid #b89d7e66; backface-visibility:hidden; }
+.paper-local-leaf:first-child { left:0; transform-origin:left center; }
+.paper-local-leaf:last-child { right:0; transform-origin:right center; }
+.paper-local-leaf img { position:absolute; width:100px; height:143px; object-fit:contain; top:28px; opacity:.7; }
+.paper-local-leaf:first-child img { right:-50px; clip-path:inset(0 50% 0 0); }
+.paper-local-leaf:last-child img { left:-50px; clip-path:inset(0 0 0 50%); }
+
+@media(max-width:640px){.paper-panel{box-shadow:4px 5px 15px #2a0c0720}}

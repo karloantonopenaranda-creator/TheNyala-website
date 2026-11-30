@@ -35,7 +35,7 @@
   // ----- same-page links glide to their section; links to the other page lay the sheet down first
   const page = url => url.pathname.replace(/index\.html$/, '') + url.search;
   const glide = (target, hash) => {
-    if (lenis) lenis.scrollTo(target, { duration: 1.3, easing: t => 1 - Math.pow(1 - t, 4) });
+    if (lenis) lenis.scrollTo(target, { offset: target.id === 'top' ? 0 : -70, duration: 1.3, easing: t => 1 - Math.pow(1 - t, 4) });
     else target.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
     if (location.hash !== hash) history.pushState(null, '', hash);
     // keyboard and screen reader users carry on from the section, as with a native jump

@@ -11,3 +11,7 @@ desktop.ini
 /.superpowers/
 debug.log
 /1
+
+# Historical versions and browser-check output are local only.
+/_archive/
+/.impeccable/review/main/

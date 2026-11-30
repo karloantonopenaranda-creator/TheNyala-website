@@ -9,7 +9,7 @@
   let visible = false;
   let motion;
   const sync = () => {
-    const active = visible && !document.hidden;
+    const active = visible && !document.hidden && (!window.NyalaExperience || window.NyalaExperience.allowsMotion());
     cocoon.classList.toggle('is-stirring', active);
     if (active) motion.play();
     else motion.pause();
@@ -52,5 +52,6 @@
     sync();
   }
   document.addEventListener('visibilitychange', sync);
+  document.addEventListener('nyala-motion-change', sync);
   reduced.addEventListener?.('change', build);
 })();

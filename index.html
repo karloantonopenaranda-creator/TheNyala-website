@@ -76,19 +76,25 @@
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="prefetch" href="book.html">
 <!-- Activate Living Collage and the paper crossfade when returning from another page. Content is visible by default. -->
-<script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')==='1')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
+<script src="js/experience.js?v=20261201-local-preview"></script>
 <!-- GSAP 3.15.1 with ScrollTrigger (GreenSock standard no-charge licence) and Lenis 1.3.27 (MIT), kept in js/vendor -->
 <script src="js/vendor/gsap.min.js" defer></script>
 <script src="js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=20261129-flourish-hover" defer></script>
-<script src="js/guestbook.js?v=20261128-reviews-cover-2" defer></script>
-<script src="js/living-collage.js?v=20261130-hero-always-plays" defer></script>
+<script src="js/motion.js?v=20261201-main" defer></script>
+<script src="js/review-page.js?v=20261201-main" defer></script>
+<script src="js/guestbook.js?v=20261201-local-preview" defer></script>
+<script src="js/living-collage.js?v=20261201-main" defer></script>
 <script src="js/caterpillar.js?v=20261128-caterpillar-crawl" defer></script>
-<script src="js/cocoon.js?v=20261128-cocoon-stir" defer></script>
+<script src="js/cocoon.js?v=20261201-main" defer></script>
 <script src="js/butterfly.js?v=20261128-butterfly-flap" defer></script>
 <script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 
+<link rel="stylesheet" href="css/paper-theatre.css?v=20261201-main">
+<link rel="stylesheet" href="css/book-interior.css?v=20261201-main">
+<script src="js/paper-theatre.js?v=20261201-main" defer></script>
+<script src="js/book-flight.js?v=20261201-main" defer></script>
+<script src="js/site-scenes.js?v=20261201-main" defer></script>
 </head>
 <body>
 
@@ -279,28 +285,33 @@
       </video>
     </div>
     <div class="book-shell">
-    <div class="book">
+    <div class="book book--journal">
       <div class="book-page book-page--left">
         <h2 id="reviews-title">Words after a reading</h2>
         <p class="book-lede">Every reading begins with a question. This is a space for the reflections that follow.</p>
-        <p class="book-status">Client reviews are coming soon. Each will be shared here only with that client's permission.</p>
-        <a class="book-link" href="#readings">Find the reading for your question</a>
+        <span class="book-intro-rule" aria-hidden="true"></span>
+        <p class="book-intro-signature">TheNyala</p>
       </div>
       <!-- The reviews, each written into a ruled ledger page of its own (js/guestbook.js makes the book turn). Add each real,
            permission-approved review as an <li class="review"> below, newest first; data-reading is tarot, chart or
-           combo and picks the engraving at the top of its page. Once there is one, update the line above too. Example:
+           combo and picks the engraving at the top of its page. Example:
            <li class="review" data-reading="tarot">
              <blockquote><p>Their words, as they wrote them.</p></blockquote>
              <p class="review-by"><b>First name</b><span>Digital Tarot Reading &middot; March 2027</span></p>
            </li> -->
       <ol class="reviews-list" aria-label="Client reviews"></ol>
       <div class="book-page book-page--right book-page--ledger" aria-hidden="true">
-        <p class="ledger-head"><span>Date</span><span>Name</span><span>Reading</span><span>Reflection</span></p>
+        <p class="ledger-head">Reflections</p>
         <div class="ledger-lines"></div>
       </div>
       <!-- Sample pages, shown only on index.html?preview and only while there are no real reviews: they show how the
            pages turn and how a review sits on its page. They describe what will go there; they are not reviews. -->
       <template id="review-samples">
+        <li data-layout="long" class="review review--sample" data-reading="tarot">
+          <p class="review-sample-note">Sample page, not a real review</p>
+          <blockquote><p>This longer sample shows how one client’s complete reflection stays on a single page. The opening paragraph can describe the question they brought to their reading, along with the context they choose to share.</p><p>A second paragraph can hold the details they remember: a pattern they noticed, a perspective they considered, or the next step they decided to take. Their original words would appear here without being shortened or divided across several reviews.</p><p>When a reflection needs more room on a small screen, only this text area scrolls. The client’s name and reading details remain visible below, and turning the page moves to the next person’s reflection.</p></blockquote>
+          <p class="review-by"><b>A client's first name</b><span>Digital Tarot Reading, live session &middot; month and year</span></p>
+        </li>
         <li class="review review--sample" data-reading="tarot">
           <p class="review-sample-note">Sample page, not a real review</p>
           <blockquote><p>A few sentences from a client about their Digital Tarot Reading will sit on this page, in their own words: what they asked, and what the reading opened up for them.</p></blockquote>
@@ -315,11 +326,6 @@
           <p class="review-sample-note">Sample page, not a real review</p>
           <blockquote><p>Here, a client's words after a Birth Chart + Tarot Reading: the whole picture, in their own voice.</p></blockquote>
           <p class="review-by"><b>A client's first name</b><span>Birth Chart + Tarot Reading &middot; month and year</span></p>
-        </li>
-        <li class="review review--sample" data-reading="tarot">
-          <p class="review-sample-note">Sample page, not a real review</p>
-          <blockquote><p>A longer reflection can run on into a second paragraph, as some clients will want to say more about their session.</p><p>The page keeps its shape however much is written, up to a few short paragraphs.</p></blockquote>
-          <p class="review-by"><b>A client's first name</b><span>Digital Tarot Reading, live session &middot; month and year</span></p>
         </li>
       </template>
     </div>

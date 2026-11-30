@@ -1,0 +1,58 @@
+(() => {
+ 'use strict';
+ const {gsap}=window,state=window.NyalaExperience;if(!gsap||!state)return;
+ document.documentElement.classList.add('paper-theatre');
+ const hero=document.querySelector('.hero'),sheet=document.querySelector('.plate-sheet'),timelines=new Map();
+ const make=(cls,html='')=>{const el=document.createElement('div');el.className=cls;el.innerHTML=html;el.setAttribute('aria-hidden','true');el.inert=true;return el;};
+ let stage,panels=[],local;
+ if(hero){
+  stage=make('paper-hero-stage');hero.append(stage);
+  local=make('paper-local-stage','<div class="paper-local-leaf"><img src="assets/engravings/chrysalis.webp" alt=""></div><div class="paper-local-leaf"><img src="assets/engravings/chrysalis.webp" alt=""></div>');sheet.append(local);
+ }
+ const visible=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;};
+ function clear(scene){const previous=timelines.get(scene);previous?.tl.kill();timelines.delete(scene);}
+ function add(scene,el,complete){clear(scene);const tl=gsap.timeline({onComplete:complete});timelines.set(scene,{tl,el});return tl;}
+ function cancel(){for(const scene of timelines.keys())clear(scene);hero?.classList.remove('paper-is-folding');if(stage)gsap.set([stage,local],{visibility:'hidden'});if(sheet)gsap.set(sheet,{clearProps:'transform,clipPath'});}
+ function sync(){if(!state.allowsMotion()&&!state.paused){cancel();return;}for(const {tl,el} of timelines.values())if(tl.progress()<1)tl.paused(!state.allowsMotion()||document.hidden||!visible(el));}
+ document.addEventListener('nyala-motion-change',sync);document.addEventListener('visibilitychange',sync);addEventListener('scroll',sync,{passive:true});
+ function layoutPanels(){
+  const video=hero.querySelector('video'),box=video.getBoundingClientRect(),parent=hero.getBoundingClientRect(),count=innerWidth<641?4:6;
+  gsap.set(stage,{left:box.left-parent.left,top:box.top-parent.top,width:box.width,height:box.height});
+  stage.replaceChildren();panels=[];
+  const scale=Math.max(box.width/1920,box.height/1080),bgWidth=1920*scale,bgHeight=1080*scale,offset=innerWidth>1000?(box.width-bgWidth)/2:0;
+  for(let i=0;i<count;i++){
+   const panel=make('paper-panel');panel.style.cssText='left:'+i*100/count+'%;width:calc('+100/count+'% + 1px);background-image:url("assets/Background/The%20Nyla%20x%20Vitruvian%20Man.png");background-size:'+bgWidth+'px '+bgHeight+'px;background-position:'+(offset-i*box.width/count)+'px 0;transform-origin:'+(i%2?'left':'right')+' center';stage.append(panel);panels.push(panel);
+  }
+ }
+ function landing(){
+  if(!hero||!state.allowsMotion())return;clear('hero');layoutPanels();
+  gsap.set(stage,{visibility:'visible',opacity:1});hero.classList.add('paper-is-folding');
+  const width=stage.getBoundingClientRect().width/panels.length;
+  add('hero',hero,()=>{hero.classList.remove('paper-is-folding');gsap.set(stage,{visibility:'hidden'});})
+   .fromTo(panels,{rotationY:i=>i%2?-76:76,x:i=>(panels.length/2-.5-i)*width*.55,z:i=>i%2?35:0,'--crease':.3},{rotationY:0,x:0,z:0,'--crease':0,duration:2.1,stagger:{amount:.42,from:'center'},ease:'power3.out'},0)
+   .to(panels,{boxShadow:'0px 0px 0px rgba(42,12,7,0)',duration:.65},1.9)
+   .call(()=>hero.classList.remove('paper-is-folding'),[],2.5)
+   .to(stage,{opacity:0,duration:.45},2.5);
+ }
+ function readings(){
+  if(!sheet||!state.allowsMotion())return;clear('readings');
+  if(innerWidth<=1100){
+   const figure=sheet.querySelector('.specimen--two .specimen-art'),r=figure.getBoundingClientRect(),s=sheet.getBoundingClientRect(),w=Math.min(260,s.width-40);
+   gsap.set(local,{left:(innerWidth<=640?s.width/2:r.left-s.left+r.width/2)-w/2,top:r.top-s.top+r.height/2-105,width:w,opacity:1,visibility:'visible'});
+   add('readings',figure,()=>gsap.set(local,{visibility:'hidden'}))
+    .fromTo(local.children,{rotationY:0},{rotationY:i=>i?88:-88,duration:1.1,stagger:.1,ease:'power2.inOut'},0)
+    .to(local,{opacity:0,duration:.3},.9);
+  }else{
+   // Keep the paper, border and text visible throughout the entrance.
+   // A short settling movement replaces the mask that cut through the sheet.
+   gsap.set(sheet,{clearProps:'transform,clipPath'});
+   add('readings',sheet,()=>gsap.set(sheet,{clearProps:'transform'}))
+    .fromTo(sheet,{rotationX:-4,y:12},{rotationX:0,y:0,duration:.9,ease:'power3.out'},0);
+  }
+ }
+ const actions={hero:landing,readings};
+ document.addEventListener('paper-scene',event=>actions[event.detail]?.());
+ let resize;
+ addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(cancel,180);});
+ window.NyalaPaper={timelines,landing,readings};
+})();

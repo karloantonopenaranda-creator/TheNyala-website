@@ -1,7 +1,5 @@
 // The guest book (index.html, #reviews): a book of ruled guest-book pages you can leaf through.
-// - It keeps the guest book's own layout: the opening page ("Words after a reading"), then ruled ledger pages headed
-//   Date, Name, Reading, Reflection. Each review is written into a page of its own, as an entry: the date, name and
-//   reading in their columns, the reflection in the last column on the ruled lines.
+// - The opening flyleaf is followed by one complete long-form reflection per page, with the client details below.
 // - Real reviews are the <li class="review"> items in .reviews-list. While there are none, the pages are blank (the
 //   book still turns, to fresh pages waiting for reflections), and index.html?preview fills them with the sample
 //   entries in <template id="review-samples"> instead (each marked as a sample).
@@ -20,7 +18,8 @@
   const list = book.querySelector('.reviews-list');
   const intro = book.querySelector('.book-page--left'), ledger = book.querySelector('.book-page--right');
   const turns = document.querySelector('.book-turns');
-  const preview = new URLSearchParams(location.search).has('preview');
+  const query = new URLSearchParams(location.search);
+  const preview = query.has('preview') && query.get('preview') !== '0';
 
   let items = [...list.querySelectorAll(':scope > li.review')];
   const real = items.length > 0;
@@ -52,26 +51,7 @@
     page.setAttribute('aria-hidden', 'true');
     return page;
   };
-  const field = (cls, label, text) => {
-    const p = Object.assign(document.createElement('p'), { className: cls });
-    p.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: `${label}: ` }), text);
-    return p;
-  };
-  const reviewPages = items.map((li, i) => {
-    const page = ledgerPage();
-    page.removeAttribute('aria-hidden');
-    const by = li.querySelector('.review-by'), name = by?.querySelector('b')?.textContent.trim() || '';
-    const [reading = '', date = ''] = (by?.querySelector('span')?.textContent || '').split('·').map(s => s.trim());
-    const entry = Object.assign(document.createElement('article'), { className: `ledger-entry${li.classList.contains('review--sample') ? ' is-sample' : ''}` });
-    entry.setAttribute('aria-label', `Review ${i + 1} of ${items.length}`);
-    const note = li.querySelector('.review-sample-note');
-    if (note) { note.className = 'le-sample'; entry.append(note); }
-    const words = li.querySelector('blockquote');
-    words.className = 'le-text';
-    entry.append(field('le-date', 'Date', date), field('le-name', 'Name', name), field('le-reading', 'Reading', reading), words);
-    page.querySelector('.ledger-lines').append(entry);
-    return page;
-  });
+  const reviewPages = items.map((li, i) => window.NyalaReviewPage.fill(ledgerPage(), li, i, items.length));
   // the opening page, a page per review, then fresh blank pages: always at least one leaf to turn, and an even count
   const pages = reviewPages.length ? [intro, ...reviewPages, ledger] : [intro, ledger, ledgerPage(), ledgerPage()];
   if (pages.length % 2) pages.push(ledgerPage());
@@ -274,7 +254,11 @@
   const board = leather('book-board', ['corner leather-corner--tr', 'corner leather-corner--br', 'spine leather-spine--top', 'spine leather-spine--bottom']);
   book.append(board, cover);
 
+  let openingTimeline, settlingTimeline;
   function close() {
+    openingTimeline?.kill(); settlingTimeline?.kill();
+    stage.querySelectorAll(".is-flurry").forEach(el => el.remove());
+    window.NyalaBookFlight?.clear();
     busy = true; peekOff();
     turned = 0; layout();
     book.classList.remove('is-opening'); book.classList.add('is-closed', 'is-bare', 'has-cover');
@@ -291,7 +275,7 @@
   function open() {
     if (!book.classList.contains('is-closed')) return;
     book.classList.replace('is-closed', 'is-opening');
-    const one = single.matches, calm = reduced.matches;
+    const one = single.matches, calm = !window.NyalaExperience.allowsMotion();
     // the flurry: blank leaves lying on the first page under the cover, the last landing on the opening page's paper
     const N = calm ? 2 : one ? 3 : 5;
     const face = (cls, sheet) => {
@@ -311,7 +295,7 @@
 
     const pace = calm ? .6 : 1, SHADE = calm ? .5 : 1;
     const COVER = (one ? 1.1 : 1.4) * pace, LEAF = (one ? .7 : .85) * pace, GAP = .14 * pace, START = COVER * .55;
-    const tl = gsap.timeline({ onComplete: () => settle(flurry, one) });
+    const tl = openingTimeline = gsap.timeline({ onComplete: () => settle(flurry, one) });
     // the cover swings over the spine, shading as it rises; past upright it drops behind the leaves that follow
     tl.to(cover, {
       rotationY: -180, duration: COVER, ease: 'power2.inOut',
@@ -328,6 +312,7 @@
         .to(el, { '--shade': SHADE, duration: LEAF / 2, ease: 'power1.in', yoyo: true, repeat: 1 }, at)
         .set(el, { zIndex: 150 + k }, at + LEAF); // landed: each lies on the last
     });
+    window.NyalaBookFlight?.opening(tl, one);
   }
 
   // hand over from the flurry to the book itself: the book's own cloth returns beneath the boards, the landed leaves
@@ -335,7 +320,7 @@
   function settle(flurry, one) {
     markOpened();
     book.classList.remove('is-bare');
-    gsap.timeline({
+    settlingTimeline = gsap.timeline({
       onComplete: () => {
         flurry.forEach(el => el.remove());
         book.classList.remove('is-opening', 'has-cover');
@@ -346,8 +331,10 @@
       .to([cover, board], { autoAlpha: 0, duration: .45, ease: 'power1.out' }, 0)
       .to(one ? [] : bases.left, { autoAlpha: 1, duration: .45, ease: 'power1.out', clearProps: 'opacity,visibility' }, 0)
       .to(turns, { autoAlpha: 1, duration: .5, ease: 'power1.out' }, .15);
+    window.NyalaBookFlight?.settling(settlingTimeline);
   }
 
   close();
-  ScrollTrigger.create({ trigger: book, start: 'center 65%', end: 'max', once: true, onEnter: open });
+  window.NyalaGuestbook.open = open;
+  window.NyalaGuestbook.close = close;
 })();

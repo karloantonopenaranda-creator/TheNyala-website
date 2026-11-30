@@ -2,7 +2,7 @@
 const {spawn,spawnSync}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const paper=process.argv.includes('--paper'),study=paper?'paper-theatre':'celestial';
 const root=path.resolve(__dirname,'..'),folder=path.join(root,'mockups',study),out=path.join(folder,'previews');fs.mkdirSync(out,{recursive:true});
-const record=process.argv.includes('--record'),gallery=process.argv.includes('--gallery'),phoneOnly=process.argv.includes('--phone'),paperControls=paper&&process.argv.includes('--controls'),reviewsOnly=paper&&process.argv.includes('--reviews'),readingsOnly=paper&&process.argv.includes('--readings');
+const record=process.argv.includes('--record'),gallery=process.argv.includes('--gallery'),phoneOnly=process.argv.includes('--phone'),paperControls=paper&&process.argv.includes('--controls'),reviewsOnly=paper&&process.argv.includes('--reviews'),readingsOnly=paper&&process.argv.includes('--readings'),interiorOnly=paper&&process.argv.includes('--interior'),layoutsOnly=paper&&process.argv.includes('--layouts');
 const browser=spawn(path.join(process.env.LOCALAPPDATA,'ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe'),['--headless','--no-sandbox','--disable-gpu','--hide-scrollbars','--autoplay-policy=no-user-gesture-required','--remote-debugging-pipe'],{stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true});
 let id=0,buffer='',sessionId,recorder=null;const pending=new Map(),errors=[],badResponses=[];
 const call=(method,params={},session=sessionId)=>new Promise((resolve,reject)=>{const next=++id;pending.set(next,{resolve,reject});browser.stdio[3].write(JSON.stringify({id:next,method,params,...(session?{sessionId:session}:{})})+'\0');});
@@ -13,7 +13,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),deadline=setTimeout(()=>{browser
  await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
  const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
  async function ready(expression){for(let n=0;n<120;n++){if(await evaluate(expression))return;await wait(100);}throw new Error('Not ready: '+expression);}
- async function go(query='?full-motion=1',page='home.html'){await call('Page.navigate',{url:'http://localhost:8080/mockups/'+study+'/'+page+query});await ready(page==='index.html'?'document.querySelector("video")?.readyState>=2':'!!window.NyalaJourney?.ready&&!!window.NyalaMotion?.livingCollage?.ready');await evaluate('document.fonts.ready');}
+ async function go(query='?full-motion=1',page='home.html'){await call('Page.navigate',{url:'http://localhost:8080/mockups/'+study+'/'+page+query});await ready(page==='review-pages.html'?'document.documentElement?.dataset.layoutsReady==="true"':page==='index.html'?'document.querySelector("video")?.readyState>=2':'!!window.NyalaJourney?.ready&&!!window.NyalaMotion?.livingCollage?.ready');await evaluate('document.fonts.ready');}
  const size=async(w,h,mobile=false)=>{await call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile});await call('Emulation.setTouchEmulationEnabled',{enabled:mobile});};
  async function shot(name){const r=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.data,'base64'));}
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -25,6 +25,37 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),deadline=setTimeout(()=>{browser
   assert.ok(capture.frames.length>80);const list=['ffconcat version 1.0'];for(let i=0;i<capture.frames.length;i++){const f=capture.frames[i],next=capture.frames[i+1];list.push("file '"+f.name+"'",'duration '+(next?Math.max(.001,next.time-f.time):.034).toFixed(6));}list.push("file '"+capture.frames.at(-1).name+"'");fs.writeFileSync(path.join(dir,'frames.ffconcat'),list.join('\n')+'\n');
   const encoded=spawnSync(path.join(process.env.LOCALAPPDATA,'Microsoft/WinGet/Links/ffmpeg.exe'),['-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',path.join(dir,'frames.ffconcat'),'-vf','fps=30,scale=1440:-2,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','19','-movflags','+faststart','-an',path.join(out,'journey.mp4')],{windowsHide:true,encoding:'utf8'});if(encoded.status!==0)throw new Error(encoded.stderr||String(encoded.error));
   report.push({actualBrowserRecording:true,frames:capture.frames.length,duration:capture.frames.at(-1).time-capture.frames[0].time,encodedFps:30});
+ }else if(layoutsOnly){
+  for(const [name,w,h,mobile] of [['desktop',1440,1000,false],['phone',390,844,true],['small-phone',320,740,true]]){
+   await size(w,h,mobile);await go('','review-pages.html');await ready('[...document.images].every(i=>i.complete&&i.naturalWidth>0)');
+   assert.equal(await evaluate('document.querySelectorAll(".journal-review").length'),4);
+   assert.ok(await evaluate('[...document.querySelectorAll(".journal-review")].every(p=>p.querySelectorAll(".ledger-entry").length===1)'),'One review per page');
+   assert.ok(await evaluate('[...document.querySelectorAll(".review-page-signature")].every(el=>{const p=el.closest(".book-page").getBoundingClientRect(),r=el.getBoundingClientRect();return r.top>p.top&&r.bottom<p.bottom-12&&r.left>=p.left+12&&r.right<=p.right-12;})'),'Attribution stays inside each page');
+   assert.ok(await evaluate('[...document.querySelectorAll(".le-text")].every(el=>el.clientHeight>60&&el.tabIndex===0)'),'Review text remains readable and keyboard scrollable');assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+   await shot(name+'-review-layouts');
+   for(const id of ['tarot-page','chart-page','combo-page','long-page']){await evaluate('document.getElementById('+JSON.stringify(id)+').scrollIntoView({block:"start"})');await wait(200);await shot(name+'-'+id);}
+   const signature=await evaluate('document.querySelector("#long-page .review-page-signature").getBoundingClientRect().y');await evaluate('document.querySelector("#long-page .le-text").scrollTop=10000');assert.equal(await evaluate('document.querySelector("#long-page .review-page-signature").getBoundingClientRect().y'),signature,'Long-review scroll keeps attribution visible');
+   await go('?preview#reviews');await wait(3200);assert.ok(await evaluate('document.querySelector(".book").getBoundingClientRect().top<innerHeight'),'Direct book link opens at reviews');
+   assert.equal(await evaluate('document.querySelectorAll(".book .journal-review").length'),4);assert.equal(await evaluate('document.querySelectorAll(".book-status,.book-link").length'),0);
+   if(mobile){await evaluate('document.querySelector(".book-turn--next").click()');await wait(1100);}
+   let count=await evaluate('document.querySelector(".book-count").textContent');await evaluate('document.querySelector(".journal-review .le-text").click()');await wait(100);assert.equal(await evaluate('document.querySelector(".book-count").textContent'),count,'Reading the review does not turn the page');
+   await shot(name+'-review-in-book');await evaluate('document.querySelector(".book-turn--next").click()');await wait(1100);assert.notEqual(await evaluate('document.querySelector(".book-count").textContent'),count);await shot(name+'-review-next-in-book');
+   report.push({name,fourLayouts:true,oneReviewPerPage:true,visibleAttribution:true,longReviewScroll:true,keyboardScroll:true,bookTurns:true,directBookLink:true,noOverflow:true});
+  }
+ }else if(interiorOnly){
+  for(const [name,w,h,mobile] of [['desktop',1440,900,false],['tablet',820,1180,true],['phone',390,844,true],['small-phone',320,740,true]]){
+   await size(w,h,mobile);await go('');await evaluate('NyalaJourney.go("reviews")');await wait(3200);
+   assert.equal(await evaluate('document.querySelector(".book").matches(".is-closed,.is-opening")'),false);
+   assert.equal(await evaluate('document.querySelector(".book-status,.book-link")'),null);
+   assert.equal(await evaluate('document.querySelector(".ledger-head").textContent'),'Reflections');
+   const contained=await evaluate('(()=>{const p=document.querySelector(".book-page--left"),r=p.getBoundingClientRect();return [...p.querySelectorAll("h2,.book-lede,.book-intro-signature")].every(el=>{const q=el.getBoundingClientRect();return q.left>=r.left+12&&q.right<=r.right-12&&q.top>=r.top+12&&q.bottom<=r.bottom-12;});})()');assert.ok(contained,'Title-page text fits within the paper');
+   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));await shot(name+'-interior');
+   const count=await evaluate('document.querySelector(".book-count").textContent');await evaluate('document.querySelector(".book-turn--next").click()');await wait(1100);assert.notEqual(await evaluate('document.querySelector(".book-count").textContent'),count);await shot(name+'-interior-next');
+   await go('?preview');await evaluate('NyalaJourney.go("reviews")');await wait(3200);if(mobile){await evaluate('document.querySelector(".book-turn--next").click()');await wait(1100);}
+   assert.ok(await evaluate('document.querySelector(".ledger-entry .le-text").getBoundingClientRect().width>170'),'Reflection has a full-width reading measure');
+   assert.equal(await evaluate('document.querySelector(".ledger-entry").firstElementChild.className'),'le-sample');assert.ok(await evaluate('document.querySelector(".ledger-entry .le-sample").textContent.includes("not a real review")'),'Sample labels remain explicit');await shot(name+'-interior-sample');
+   report.push({name,removedNoticeAndLink:true,titleContained:true,fullWidthReflections:true,pageTurns:true,noOverflow:true});
+  }
  }else if(readingsOnly){
   for(const [name,w,h,mobile] of [['desktop',1440,900,false],['phone',390,844,true]]){
    await size(w,h,mobile);await go();await evaluate('NyalaJourney.go("readings")');await wait(1800);await evaluate('NyalaJourney.metamorphosis()');
@@ -86,6 +117,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),deadline=setTimeout(()=>{browser
    await go('');await wait(300);assert.equal(await evaluate('NyalaJourney.timelines.length'),0);if(paper)assert.equal(await evaluate('NyalaPaper.timelines.size'),0);assert.ok(await evaluate('[...document.querySelectorAll("video")].every(v=>v.paused)'));report.push({name,paperTheatre:paper,addedCirclesRemoved:true,headlineMoves:true,metamorphosis:true,pauseWorks:true,bookTurns:true,reducedMotion:true,noOverflow:true});
   }
  }
- const manifest=JSON.parse(fs.readFileSync(path.join(folder,'source-manifest.json'),'utf8'));for(const [file,hash] of Object.entries(manifest.sources))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex'),hash,'Production unchanged: '+file);
- assert.deepEqual(errors,[]);assert.deepEqual(badResponses,[]);fs.writeFileSync(path.join(out,record?'recording.json':gallery?'gallery-checks.json':readingsOnly?'readings-checks.json':reviewsOnly?'reviews-checks.json':paperControls?'controls-checks.json':phoneOnly?'phone-checks.json':'checks.json'),JSON.stringify({report,productionUnchanged:true,errors,badResponses},null,2));console.log(JSON.stringify({report,productionUnchanged:true,errors,badResponses}));
+ const manifest=JSON.parse(fs.readFileSync(path.join(folder,'source-manifest.json'),'utf8'));for(const [file,hash] of Object.entries(manifest.runtimeSources||manifest.sources))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex'),hash,'Production unchanged since preview build: '+file);
+ assert.deepEqual(errors,[]);assert.deepEqual(badResponses,[]);fs.writeFileSync(path.join(out,record?'recording.json':gallery?'gallery-checks.json':layoutsOnly?'layouts-checks.json':interiorOnly?'interior-checks.json':readingsOnly?'readings-checks.json':reviewsOnly?'reviews-checks.json':paperControls?'controls-checks.json':phoneOnly?'phone-checks.json':'checks.json'),JSON.stringify({report,productionUnchanged:true,errors,badResponses},null,2));console.log(JSON.stringify({report,productionUnchanged:true,errors,badResponses}));
 })().catch(e=>{console.error(e);console.error(JSON.stringify({errors,badResponses}));process.exitCode=1;}).finally(()=>{clearTimeout(deadline);browser.kill();});
