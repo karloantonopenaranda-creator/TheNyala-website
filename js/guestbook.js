@@ -1,8 +1,8 @@
 // The guest book (index.html, #reviews): a book of ruled guest-book pages you can leaf through.
 // - The opening flyleaf is followed by one complete long-form reflection per page, with the client details below.
-// - Real reviews are the <li class="review"> items in .reviews-list. While there are none, the pages are blank (the
-//   book still turns, to fresh pages waiting for reflections), and index.html?preview fills them with the sample
-//   entries in <template id="review-samples"> instead (each marked as a sample).
+// - Real reviews are the <li class="review"> items in .reviews-list. While there are none, the book is filled with the
+//   sample entries in <template id="review-samples"> (each marked as a sample). It ends at the last review, with no
+//   blank pages to turn to; with no reviews at all it stays at its opening page and doesn't turn.
 // - On wide screens the book lies open at two pages and each leaf turns over in 3D, shading as it lifts; below 820px it
 //   shows one page at a time and each page turns away to the left. Turn with the side arrows, by
 //   clicking the left or right page (wide screens), by swiping (touch), or with the arrow keys. With reduced motion the
@@ -18,15 +18,12 @@
   const list = book.querySelector('.reviews-list');
   const intro = book.querySelector('.book-page--left'), ledger = book.querySelector('.book-page--right');
   const turns = document.querySelector('.book-turns');
-  const query = new URLSearchParams(location.search);
-  const preview = query.has('preview') && query.get('preview') !== '0';
 
   let items = [...list.querySelectorAll(':scope > li.review')];
   const real = items.length > 0;
-  if (!real && preview) {
-    items = [...(document.getElementById('review-samples')?.content.querySelectorAll('li.review') || [])].map(li => li.cloneNode(true));
-    document.querySelector('.book-preview-note').hidden = false;
-  }
+  // Until real reviews arrive, every visitor sees the sample pages (user decision 2026-12-01, replacing ?preview), each
+  // still marked as a sample, not a real review.
+  if (!real) items = [...(document.getElementById('review-samples')?.content.querySelectorAll('li.review') || [])].map(li => li.cloneNode(true));
   book.classList.toggle('has-reviews', real);
   list.remove();
 
@@ -51,11 +48,17 @@
     page.setAttribute('aria-hidden', 'true');
     return page;
   };
-  const reviewPages = items.map((li, i) => window.NyalaReviewPage.fill(ledgerPage(), li, i, items.length));
-  // the opening page, a page per review, then fresh blank pages: always at least one leaf to turn, and an even count
-  const pages = reviewPages.length ? [intro, ...reviewPages, ledger] : [intro, ledger, ledgerPage(), ledgerPage()];
-  if (pages.length % 2) pages.push(ledgerPage());
-  pages.forEach((page, i) => {
+  const R = window.NyalaReviewPage;
+  const reviewPages = items.map((li, i) => R.fill(ledgerPage(), li, i, items.length));
+  // the opening page and a page per review, with no blank pages to turn to past the last review (user decision
+  // 2026-12-01). Open at two pages the count must be even, so plain paper lies opposite an odd last review; one page at
+  // a time it is left out. With no reviews at all (no real ones and no samples) the book doesn't turn: it stays at the
+  // opening page, with the caterpillar and where the first reflection will go opposite it on wide screens.
+  const content = [intro, ...reviewPages];
+  const facing = !reviewPages.length ? R.blank(ledger, 'tarot', 'The first reflection will be written here.')
+    : content.length % 2 ? R.blank(ledger) : null;
+  let pages = content; // the pages in the layout last built: build() adds the facing page when the book lies open at two
+  [...content, ...(facing ? [facing] : [])].forEach((page, i) => {
     page.append(Object.assign(document.createElement('span'), { className: 'page-folio', textContent: i + 1 }));
     page.querySelector('.page-folio').setAttribute('aria-hidden', 'true');
     // the layer that darkens a page as it turns
@@ -101,6 +104,7 @@
     stage.replaceChildren();
     leaves = [];
     builtSingle = single.matches;
+    pages = builtSingle || !facing ? content : [...content, facing];
     deal();
     stage.classList.toggle('is-single', single.matches);
     book.classList.toggle('is-single', single.matches);
@@ -121,6 +125,7 @@
       stage.append(leaf.el);
     }
     if (!single.matches) stage.append(ribbon); // the ribbon lies across the right-hand page (a turning leaf passes over it)
+    turns.hidden = !leaves.length; // nothing to turn: no arrows or page count
     layout();
     size();
   }

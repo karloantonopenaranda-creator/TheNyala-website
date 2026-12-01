@@ -8,15 +8,31 @@
   const prefix=document.createElement('span');prefix.className='sr-only';prefix.textContent=label+': ';
   p.append(prefix,text);return p;
  }
+ function engraving(type){
+  const art=document.createElement('img');art.className='review-page-engraving';art.dataset.reading=type;
+  art.src=new URL(illustrations[type]||illustrations.tarot,assets).href;art.alt='';art.width=120;art.height=62;art.decoding='async';
+  return art;
+ }
+ // A page with no review takes the same form, with no ruled lines or heading (2026-12-01): the reading's engraving
+ // above one line where the words will go, or with neither, plain paper.
+ function blank(page,type,line){
+  page.classList.add('journal-review','journal-review--blank');
+  const entry=document.createElement('div');entry.className='ledger-entry';
+  if(type)entry.append(engraving(type));
+  if(line){
+   const p=document.createElement('p');p.className='review-blank-line';p.textContent=line;entry.append(p);
+   page.removeAttribute('aria-hidden');
+  }
+  page.querySelector('.ledger-lines').replaceChildren(entry);
+  return page;
+ }
  function fill(page,source,index,total){
   page.classList.add('journal-review','journal-review--long');page.removeAttribute('aria-hidden');
   const type=source.dataset.reading||'tarot',entry=document.createElement('article');
   entry.className='ledger-entry';entry.setAttribute('aria-label','Review '+(index+1)+' of '+total);
   const sample=source.querySelector('.review-sample-note');
   if(sample){const note=sample.cloneNode(true);note.className='le-sample';entry.append(note);entry.classList.add('is-sample');}
-  const art=document.createElement('img');art.className='review-page-engraving';art.dataset.reading=type;
-  art.src=new URL(illustrations[type]||illustrations.tarot,assets).href;art.alt='';art.width=120;art.height=62;art.decoding='async';
-  entry.append(art);
+  entry.append(engraving(type));
   const quote=document.createElement('blockquote'),words=document.createElement('div');quote.className='le-text';words.className='review-words';
   for(const child of source.querySelector('blockquote')?.childNodes||[])words.append(child.cloneNode(true));
   quote.append(words);quote.tabIndex=0;quote.setAttribute('aria-label','Review text');entry.append(quote);
@@ -31,5 +47,5 @@
   entry.append(signature);page.querySelector('.ledger-lines').replaceChildren(entry);
   return page;
  }
- window.NyalaReviewPage={fill};
+ window.NyalaReviewPage={fill,blank};
 })();

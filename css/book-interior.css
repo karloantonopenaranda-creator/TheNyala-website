@@ -50,6 +50,18 @@
 .book.book--journal .review-page-signature .le-name { margin:0; padding:0; border:0; font-size:clamp(18px,6.5cqi,24px); line-height:1.25; }
 .book.book--journal .review-page-signature :is(.le-reading,.le-date) { margin:6px 0 0; font-size:clamp(14px,5.1cqi,17px); line-height:1.3; }
 .book.book--journal .journal-review .le-text:focus-visible { outline:1px solid #8f533a; outline-offset:3px; }
+/* The right-hand page that never turns (open at two pages) takes its percentage padding from the whole open book, not a
+   leaf, so it came out twice as wide, shrinking a review there through the container units; match the leaves'. */
+.book.book--journal.is-flipbook .book-stage:not(.is-single) .book-base--right {
+ padding-left:calc((50% - var(--stack, 0px)) * .1); padding-right:calc((50% - var(--stack, 0px)) * .09);
+}
+/* Pages with no review (2026-12-01, replacing ruled "Reflections" pages) take the review page's form. With no reviews at
+   all, the page opposite the opening holds the engraving above one line, set like the opening page's lede and centred
+   where a short review's words sit; the page opposite an odd last review is plain paper. */
+.book.book--journal .journal-review--blank .review-blank-line {
+ margin-block:auto; align-self:center; max-width:18ch; padding:0; text-align:center; text-wrap:balance;
+ font:clamp(17px,5.8cqi,21px)/1.5 var(--second-face); font-variant-ligatures:no-contextual; color:#4f2c1c;
+}
 @container(max-width:300px){
  .review-page-engraving { height:36px; margin-bottom:8px; }
  .review-page-signature { margin-top:12px; padding-top:10px; }
