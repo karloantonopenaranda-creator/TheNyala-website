@@ -401,7 +401,7 @@ a { color: inherit; text-decoration: none; }
 .specimen-price { font-family: var(--second-face); font-size: 27px; line-height: 1.1; color: var(--night); font-variant-numeric: lining-nums; }
 .specimen-format { font-family: var(--second-face); font-size: 16px; line-height: 1.4; color: var(--sepia); margin: 6px 0 22px; }
 .specimen-cta { margin-bottom: 32px; }
-.specimen-notes { width: 100%; padding-top: 22px; border-top: 1px solid var(--rule); }
+.specimen-notes { width: 100%; } /* no rule above it (user request 2026-12-01): the button's own margin spaces it */
 .specimen-notes-title {
   display: list-item; list-style: disclosure-closed inside; min-height: 44px;
   font-family: var(--second-face); font-size: 18px; color: var(--card-ink); cursor: pointer;
@@ -469,7 +469,7 @@ a { color: inherit; text-decoration: none; }
   .specimen-price { font-size: 25px; }
   .specimen-format { margin: 4px 0 14px; }
   .specimen-cta { margin-bottom: 18px; }
-  .specimen-notes { padding-top: 12px; }
+  .specimen-notes { padding-top: 4px; }
   .specimen-notes-title { margin-bottom: 6px; }
   .specimen-notes ul { gap: 4px; }
   .specimen-notes li { font-size: 15.5px; line-height: 1.32; }
