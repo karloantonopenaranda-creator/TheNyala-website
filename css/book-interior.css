@@ -50,6 +50,13 @@
 .book.book--journal .review-page-signature .le-name { margin:0; padding:0; border:0; font-size:clamp(18px,6.5cqi,24px); line-height:1.25; }
 .book.book--journal .review-page-signature :is(.le-reading,.le-date) { margin:6px 0 0; font-size:clamp(14px,5.1cqi,17px); line-height:1.3; }
 .book.book--journal .journal-review .le-text:focus-visible { outline:1px solid #8f533a; outline-offset:3px; }
+/* A plain paper backing inside every page, set in 22px: the deckle's solid core reaches at most 19.5px in (11px, wandering
+   up to 8.5px) and the leaf's curve less, so the backing is covered whenever the deckle draws. When a phone fails to
+   draw the deckle's SVG noise (seen on an iPhone, 2026-12-01), the masked paper came out transparent and every page's
+   writing showed stacked on the bare boards; now the page is still paper, only without its ragged edge. */
+.book.book--journal.is-flipbook .book-page {
+ background:linear-gradient(#f3eee3,#f3eee3) 50% 50% / calc(100% - 44px) calc(100% - 44px) no-repeat;
+}
 /* The right-hand page that never turns (open at two pages) takes its percentage padding from the whole open book, not a
    leaf, so it came out twice as wide, shrinking a review there through the container units; match the leaves'. */
 .book.book--journal.is-flipbook .book-stage:not(.is-single) .book-base--right {

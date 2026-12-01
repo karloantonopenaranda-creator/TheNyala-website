@@ -268,12 +268,20 @@ a { color: inherit; text-decoration: none; }
   .hero--collage .hero-cta { --h: 54px; font-size: 22px; }
 }
 @media (max-width: 640px) {
-  /* Phones have their own cut of the landing video (assets/Background/nyala-hero-phone.mp4, 1080x972): both Nyala
-     figures, the whole coffee ring and the right-hand papers stay inside the frame. The box takes the video's shape
-     (user request 2026-12-01: nothing cut off on phones), and its first frame is the still behind it. */
-  .hero--collage { --collage-height: min(90vw, 560px); }
-  .hero--collage::before { background-image: url("../assets/Background/nyala-hero-phone.webp"); background-size: cover; background-position: center top; }
-  .hero--collage .hero-video { object-position: center top; }
+  /* Phones have their own cut of the landing video (assets/Background/nyala-hero-phone.mp4, 1080x2600), and it fills
+     the whole hero, header and text included (user requests 2026-12-01: nothing cut off, then the video filling the
+     whole screen). Its collage band (both Nyala figures, the coffee ring, the right-hand papers) sits where this layout
+     puts the collage, 222/1080 of the width down (80px on a 390px screen) and 972/1080 of it tall; the collage's own
+     paper runs above and below, under the header and the text. Scaled to the width and pinned to the top, the frame is
+     2.4 times as tall as it is wide, so a long hero crops only paper off its foot, never its sides. The foot fades into
+     the paper of the sections below; its first frame is the still behind it. */
+  .hero--collage { --collage-top: 20.56vw; --collage-height: 90vw; padding-top: calc(var(--collage-top) + var(--collage-height)); }
+  .hero--collage::before, .hero--collage .hero-video {
+    top: 0; height: 100%;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 72px), transparent); mask-image: linear-gradient(#000 calc(100% - 72px), transparent);
+  }
+  .hero--collage::before { background-image: url("../assets/Background/nyala-hero-phone.webp?v=20261201-fill"); background-size: cover; background-position: center top; }
+  .hero--collage .hero-video { object-fit: cover; object-position: center top; }
 }
 /* The landing collage's lower edge fades into the same paper the sections below are laid on, so the page reads as one
    sheet rather than a picture with a page under it (phones and tablets already fade it, above). */

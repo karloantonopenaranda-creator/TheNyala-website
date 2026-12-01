@@ -71,9 +71,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" as="image" href="assets/Background/the-nyala-collage.webp" media="(min-width: 641px)">
-<link rel="preload" as="image" href="assets/Background/nyala-hero-phone.webp" media="(max-width: 640px)">
+<link rel="preload" as="image" href="assets/Background/nyala-hero-phone.webp?v=20261201-fill" media="(max-width: 640px)">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201-header">
+<link rel="stylesheet" href="css/style.css?v=20261201-fill">
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="prefetch" href="book.html">
 <!-- Activate Living Collage and the paper crossfade when returning from another page. Content is visible by default. -->
@@ -92,8 +92,8 @@
 <script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 
 <link rel="stylesheet" href="css/paper-theatre.css?v=20261201-main">
-<link rel="stylesheet" href="css/book-interior.css?v=20261201-samples">
-<script src="js/paper-theatre.js?v=20261201-phone" defer></script>
+<link rel="stylesheet" href="css/book-interior.css?v=20261201-fill">
+<script src="js/paper-theatre.js?v=20261201-fill" defer></script>
 <script src="js/book-flight.js?v=20261201-main" defer></script>
 <script src="js/site-scenes.js?v=20261201-main" defer></script>
 </head>
@@ -124,12 +124,12 @@
 </div>
 
 <!-- The collage video belongs to the hero; the sections below are laid on the collage's own paper. Phones get their own
-     cut of it (nyala-hero-phone.mp4, everything inside the frame). The poster is a transparent pixel so the hero's
+     cut of it (nyala-hero-phone.mp4, a tall frame that fills the whole phone hero). The poster is a transparent pixel so the hero's
      still behind the video, chosen per screen in css/style.css, shows until the video starts, with no black frame. -->
 <main>
   <section class="hero hero--collage" id="top" aria-labelledby="hero-title">
     <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-      <source src="assets/Background/nyala-hero-phone.mp4" media="(max-width: 640px)" type="video/mp4">
+      <source src="assets/Background/nyala-hero-phone.mp4?v=20261201-fill" media="(max-width: 640px)" type="video/mp4">
       <source src="assets/Background/nyala-hero-web.mp4" type="video/mp4">
     </video>
     <p class="wordmark">TheNyala</p>
