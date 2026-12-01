@@ -40,8 +40,12 @@
  function readings(){
   if(!sheet||!state.allowsMotion())return;clear('readings');
   if(innerWidth<=1100){
-   const figure=sheet.querySelector('.specimen--two .specimen-art'),r=figure.getBoundingClientRect(),s=sheet.getBoundingClientRect(),w=Math.min(260,s.width-40);
-   gsap.set(local,{left:(innerWidth<=640?s.width/2:r.left-s.left+r.width/2)-w/2,top:r.top-s.top+r.height/2-105,width:w,opacity:1,visibility:'visible'});
+   // The paper opens on the chrysalis itself, where the metamorphosis plays (js/site-scenes.js): centred on it, narrowed
+   // on phones to stay inside the sheet, and its print the chrysalis's own size, so the figure doesn't jump as it closes.
+   const figure=sheet.querySelector('.specimen--two .specimen-art'),r=figure.getBoundingClientRect(),s=sheet.getBoundingClientRect(),cx=r.left-s.left+r.width/2;
+   const w=Math.min(260,s.width-40,innerWidth<=640?2*(cx-8):260),h=Math.max(210,r.height+24);
+   gsap.set(local,{left:cx-w/2,top:r.top-s.top+r.height/2-h/2,width:w,height:h,opacity:1,visibility:'visible'});
+   local.querySelectorAll('img').forEach((img,i)=>Object.assign(img.style,{width:r.width+'px',height:r.height+'px',top:(h-r.height)/2+'px',[i?'left':'right']:-r.width/2+'px'}));
    add('readings',figure,()=>gsap.set(local,{visibility:'hidden'}))
     .fromTo(local.children,{rotationY:0},{rotationY:i=>i?88:-88,duration:1.1,stagger:.1,ease:'power2.inOut'},0)
     .to(local,{opacity:0,duration:.3},.9);
