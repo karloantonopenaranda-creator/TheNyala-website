@@ -264,6 +264,14 @@ a { color: inherit; text-decoration: none; }
   .hero--collage .hero-lede { font-size: 20px; max-width: 38ch; margin-inline: auto; }
   .hero--collage .hero-cta { --h: 54px; font-size: 22px; }
 }
+@media (max-width: 640px) {
+  /* Phones have their own cut of the landing video (assets/Background/nyala-hero-phone.mp4, 1080x972): both Nyala
+     figures, the whole coffee ring and the right-hand papers stay inside the frame. The box takes the video's shape
+     (user request 2026-12-01: nothing cut off on phones), and its first frame is the still behind it. */
+  .hero--collage { --collage-height: min(90vw, 560px); }
+  .hero--collage::before { background-image: url("../assets/Background/nyala-hero-phone.webp"); background-size: cover; background-position: center top; }
+  .hero--collage .hero-video { object-position: center top; }
+}
 /* The landing collage's lower edge fades into the same paper the sections below are laid on, so the page reads as one
    sheet rather than a picture with a page under it (phones and tablets already fade it, above). */
 .hero--collage { background: none; }

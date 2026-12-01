@@ -19,9 +19,11 @@
   const video=hero.querySelector('video'),box=video.getBoundingClientRect(),parent=hero.getBoundingClientRect(),count=innerWidth<641?4:6;
   gsap.set(stage,{left:box.left-parent.left,top:box.top-parent.top,width:box.width,height:box.height});
   stage.replaceChildren();panels=[];
-  const scale=Math.max(box.width/1920,box.height/1080),bgWidth=1920*scale,bgHeight=1080*scale,offset=innerWidth>1000?(box.width-bgWidth)/2:0;
+  // Phones unfold their own still (the first frame of nyala-hero-phone.mp4), so the paper matches the video beneath.
+  const phone=count===4,art=phone?{src:'nyala-hero-phone.webp',w:1080,h:972}:{src:'the-nyala-collage.webp',w:1920,h:1080};
+  const scale=Math.max(box.width/art.w,box.height/art.h),bgWidth=art.w*scale,bgHeight=art.h*scale,offset=innerWidth>1000||phone?(box.width-bgWidth)/2:0;
   for(let i=0;i<count;i++){
-   const panel=make('paper-panel');panel.style.cssText='left:'+i*100/count+'%;width:calc('+100/count+'% + 1px);background-image:url("assets/Background/The%20Nyla%20x%20Vitruvian%20Man.png");background-size:'+bgWidth+'px '+bgHeight+'px;background-position:'+(offset-i*box.width/count)+'px 0;transform-origin:'+(i%2?'left':'right')+' center';stage.append(panel);panels.push(panel);
+   const panel=make('paper-panel');panel.style.cssText='left:'+i*100/count+'%;width:calc('+100/count+'% + 1px);background-image:url("assets/Background/'+art.src+'");background-size:'+bgWidth+'px '+bgHeight+'px;background-position:'+(offset-i*box.width/count)+'px 0;transform-origin:'+(i%2?'left':'right')+' center';stage.append(panel);panels.push(panel);
   }
  }
  function landing(){
