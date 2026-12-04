@@ -23,6 +23,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261201-header">
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
+<link rel="stylesheet" href="css/intake-frame.css?v=20261204-ornamental">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
 <!-- GSAP 3.15.1 and Lenis 1.3.27 are local. Motion watches booking.js without changing its validation or steps. -->
@@ -65,7 +66,7 @@
     <p class="progress-now" aria-hidden="true"></p>
   </nav>
 
-  <div class="sheet">
+  <div class="sheet sheet--ornamental">
     <!-- Submissions aren't sent anywhere yet: connect the form to email or a form service before launch (see js/booking.js) -->
     <form class="intake" id="intake" novalidate>
       <section class="step" data-step="reading" aria-labelledby="step-reading">

@@ -1,0 +1,9 @@
+/* Intake-only use of the supplied ornamental frame (1455 × 2000).
+   Its 600px end pieces scale with the sheet width; only the straight middle
+   extends as the current step grows. The paper mask shares the same bands. */
+.intake-page:has(.sheet--ornamental) { container-type: inline-size; }
+.sheet.sheet--ornamental {
+  --band: min(280.4124px, 41.2371134cqi);
+  padding-block: calc(var(--band) + 12px);
+  padding-inline: clamp(44px, 13.5294118cqi, 92px);
+}
