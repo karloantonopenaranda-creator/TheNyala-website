@@ -818,25 +818,17 @@ a { color: inherit; text-decoration: none; }
 .close { position: relative; color: var(--moon); background: var(--cloth) url("../assets/collage/cloth.webp") center / cover; padding: clamp(56px, 6vw, 88px) clamp(20px, 5vw, 64px) 30px; }
 .close-inner {
   max-width: 1140px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "mark cta" "line cta" "nav small"; column-gap: 40px; row-gap: 12px; align-items: end;
+  grid-template-areas: "mark cta" "line cta"; column-gap: 40px; row-gap: 12px; align-items: end;
 }
 .close-mark { grid-area: mark; font-family: var(--brand-face); font-size: clamp(36px, 3vw, 48px); line-height: 1; color: var(--moon); }
 .close-line { grid-area: line; font-family: var(--second-face); font-size: 19px; line-height: 1.45; color: rgba(240, 233, 222, .84); max-width: 40ch; }
 .close-cta { grid-area: cta; align-self: center; color: var(--moon); --button-hover-ink: url('#button-light-ink'); --button-hover-color: #fffaf0; }
 .close-cta::after { filter: url('#button-cream-ink'); } /* Cream ink stays readable on the dark paper. */
 .close-cta:focus-visible { outline-color: var(--moon); }
-.close-nav { grid-area: nav; display: flex; gap: 28px; margin-top: 44px; }
-.close-nav a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--second-face); font-size: 17px; color: rgba(240, 233, 222, .88); text-decoration: underline transparent; text-underline-offset: 6px; transition: text-decoration-color .2s, color .2s; }
-.close-nav a:hover { color: var(--moon); text-decoration-color: currentColor; }
-.close-small { grid-area: small; justify-self: end; margin-top: 44px; font-size: 13px; color: rgba(240, 233, 222, .62); }
-.close-small a { color: inherit; text-decoration: underline; text-decoration-color: rgba(240, 233, 222, .3); text-underline-offset: 3px; }
-.close-small a:hover { color: var(--moon); text-decoration-color: currentColor; }
 .close :focus-visible { outline-color: var(--moon); }
 @media (max-width: 720px) {
-  .close-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mark" "line" "cta" "nav" "small"; }
+  .close-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mark" "line" "cta"; }
   .close-cta { justify-self: start; margin-top: 18px; }
-  .close-nav { margin-top: 22px; }
-  .close-small { justify-self: start; margin-top: 4px; }
 }
 
 /* ---------- The intake (book.html), one step at a time ----------
