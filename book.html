@@ -23,7 +23,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261201-header">
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
-<link rel="stylesheet" href="css/intake-frame.css?v=20261204-ornamental">
+<link rel="stylesheet" href="css/intake-frame.css?v=20261204-loop2">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
 <!-- GSAP 3.15.1 and Lenis 1.3.27 are local. Motion watches booking.js without changing its validation or steps. -->
@@ -35,6 +35,13 @@
 <script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 </head>
 <body class="page-booking">
+
+<div class="intake-backdrop" aria-hidden="true">
+  <video class="intake-backdrop-video" autoplay muted loop playsinline preload="metadata" poster="assets/Background/nyala-intake-poster.jpg" tabindex="-1">
+    <source src="assets/Background/nyala-intake-mobile.mp4" media="(max-width: 640px)" type="video/mp4">
+    <source src="assets/Background/nyala-intake.mp4" type="video/mp4">
+  </video>
+</div>
 
 <!-- Selected Fine flourish button: tint the client's original frame over a transparent center. -->
 <svg class="button-filter-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -54,7 +61,6 @@
 </header>
 
 <main class="intake-page">
-  <img class="intake-lines" src="assets/collage/nyala-lines.webp" alt="" width="1920" height="1080" decoding="async">
   <div class="intake-intro">
     <h1>Begin your reading</h1>
     <p id="pane-sub">One-to-one readings, written and recorded for you or live by video call. Your reader prepares from what you write here, then emails you to confirm the details.</p>

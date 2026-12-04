@@ -1,6 +1,16 @@
 /* Intake-only use of the supplied ornamental frame (1455 × 2000).
    Its 600px end pieces scale with the sheet width; only the straight middle
    extends as the current step grows. The paper mask shares the same bands. */
+.page-booking:has(.intake-backdrop) { isolation: isolate; }
+.intake-backdrop {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: #edeae0 url('../assets/Background/nyala-intake-poster.jpg') center / cover no-repeat;
+}
+.intake-backdrop-video { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+@media (max-width: 640px) {
+  .intake-backdrop { background-position: 75% center; }
+  .intake-backdrop-video { object-position: 75% center; }
+}
 .intake-page:has(.sheet--ornamental) { container-type: inline-size; }
 .sheet.sheet--ornamental {
   --band: min(280.4124px, 41.2371134cqi);
