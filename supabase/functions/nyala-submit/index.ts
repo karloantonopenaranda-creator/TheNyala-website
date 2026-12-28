@@ -25,19 +25,20 @@ import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass,
  *   NYALA_NOTIFY_TO     the reader's email address, where notifications go.
  *   NYALA_NOTIFY_FROM   optional sender, e.g. "TheNyala <bookings@your-domain>" once a domain is verified in Resend;
  *                       defaults to Resend's test sender, which can only email the Resend account's own address.
- *   NYALA_ORIGINS       optional extra allowed origins, comma separated (e.g. the site's own domain later).
+ *   NYALA_ORIGINS       optional extra allowed origins, comma separated.
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEYS  provided by Supabase.
  */
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void }
 
 const ORIGINS = new Set([
-  'https://karloantonopenaranda-creator.github.io',
+  'https://thenyala.com',
+  'https://karloantonopenaranda-creator.github.io', // the first address; it forwards to the domain
   'http://localhost:8080',
   ...(Deno.env.get('NYALA_ORIGINS') ?? '').split(',').map((o) => o.trim()).filter(Boolean),
 ])
 const MAX_BODY = 200_000
-const ADMIN_PAGE = 'https://karloantonopenaranda-creator.github.io/TheNyala-website/admin.html'
+const ADMIN_PAGE = 'https://thenyala.com/admin.html'
 const PER_MINUTE = 40 // requests a minute from one connection, before anything else is looked at
 
 const KEY = serviceKey()

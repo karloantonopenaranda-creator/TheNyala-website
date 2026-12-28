@@ -19,7 +19,8 @@ import { checkPassword, hashPassword, isSecret, matchCode, newSecret, newToken, 
  */
 
 const ORIGINS = new Set([
-  'https://karloantonopenaranda-creator.github.io',
+  'https://thenyala.com',
+  'https://karloantonopenaranda-creator.github.io', // the first address; it forwards to the domain
   ...(Deno.env.get('NYALA_ORIGINS') ?? '').split(',').map((o) => o.trim()).filter(Boolean),
 ])
 const KEY = serviceKey()
