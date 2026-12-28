@@ -1,9 +1,10 @@
-import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass, Recent, type Source, text } from './guard.ts'
+import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass, readBody, Recent, type Source, text } from './guard.ts'
 
 /**
  * nyala-submit: receives TheNyala website's two forms (the reading intake on book.html and the message on
- * contact.html), saves each in TheNyala's private tables (public.nyala_intakes / public.nyala_messages) and emails
- * the reader.
+ * contact.html), saves each in TheNyala's private tables (public.nyala_intakes / public.nyala_messages) and tells the
+ * reader's side that something arrived, by Slack, by email, or both: whichever has its secrets set. It also answers the
+ * payment page (pay.html): what a booking's code is for, and "I've paid" with a receipt's reference number.
  *
  * The website never holds a Supabase key: it only knows this function's address, and the function uses the service
  * key, which never leaves Supabase. Keep it that way: send any new backend need through a function like this one.
@@ -15,10 +16,12 @@ import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass,
  *   3. a form needs a pass: the page asks for one (GET), it is signed, good from 3 seconds to 2 hours, and works once;
  *   4. nyala_save_form (supabase/migrations) counts and saves in one step, so a thousand forms sent at the same moment
  *      are still counted one by one: past the limits in nyala_guard they are held for the reader to check, then refused.
- * Refused attempts are totalled by hour and reason in nyala_blocked, and the reader gets one email when a flood starts.
+ * Refused attempts are totalled by hour and reason in nyala_blocked, and one alert goes out when a flood starts.
  *
  * Secrets (Edge Function secrets in the dashboard):
- *   RESEND_API_KEY      a resend.com API key. Until it is set, forms are saved but no email is sent.
+ *   NYALA_SLACK_WEBHOOK a Slack incoming webhook. Its messages never hold a client's details: those stay in Supabase, and
+ *                       are read on the admin page.
+ *   RESEND_API_KEY      a resend.com API key. On hold (2026-12-28): until it is set, no email is sent.
  *   NYALA_NOTIFY_TO     the reader's email address, where notifications go.
  *   NYALA_NOTIFY_FROM   optional sender, e.g. "TheNyala <bookings@your-domain>" once a domain is verified in Resend;
  *                       defaults to Resend's test sender, which can only email the Resend account's own address.
@@ -34,6 +37,7 @@ const ORIGINS = new Set([
   ...(Deno.env.get('NYALA_ORIGINS') ?? '').split(',').map((o) => o.trim()).filter(Boolean),
 ])
 const MAX_BODY = 200_000
+const ADMIN_PAGE = 'https://karloantonopenaranda-creator.github.io/TheNyala-website/admin.html'
 const PER_MINUTE = 40 // requests a minute from one connection, before anything else is looked at
 
 const KEY = serviceKey()
@@ -61,11 +65,12 @@ Deno.serve(async (req) => {
   if (req.method === 'GET') return reply({ pass: await issuePass(KEY) }, 200, { ...cors, 'Cache-Control': 'no-store' })
   if (req.method !== 'POST') return no(405, 'POST only')
 
-  const body = await readBody(req)
+  const body = await readBody(req, MAX_BODY)
   if (!body) return no(400, 'The form could not be read.', 'unreadable')
   const fields = isObject(body.fields) ? body.fields : {}
   // a field people never see: a bot that fills it gets a polite "sent" and nothing is kept
   if (text(fields.company, 200)) { note('bot_field'); return reply({ ok: true }, 200, cors) }
+  if (body.form === 'payment') return await payment(body, no, (b) => reply(b, 200, { ...cors, 'Cache-Control': 'no-store' }))
 
   const pass = await checkPass(KEY, body.pass)
   if (!pass.ok && (pass.why !== 'missing' || await passRequired())) {
@@ -102,12 +107,31 @@ Deno.serve(async (req) => {
     if (client && saved.reason === 'connection_limit') refused.hit(client)
     return no(429, SLOW_DOWN)
   }
-  // the email goes after the answer: the visitor's form is already safe, and a failure is only logged
+  // the notices go after the answer: the visitor's form is already safe, and a failure is only logged
   if (saved.result === 'saved' && saved.status === 'new') EdgeRuntime.waitUntil(notify(form, row, saved.id))
-  return reply({ ok: true }, 200, cors)
+  return reply({ ok: true, ...(saved.code ? { code: saved.code } : {}) }, 200, cors) // the code opens the booking's payment page
 })
 
-interface Saved { result: 'saved' | 'duplicate' | 'refused' | 'busy'; id: number; status?: string; reason?: string; alert?: boolean }
+interface Saved { result: 'saved' | 'duplicate' | 'refused' | 'busy'; id: number; status?: string; reason?: string; alert?: boolean; code?: string | null }
+
+/** The payment page. It needs no pass: a code only ever shows its reading and whether that is paid, and changes only that booking. */
+async function payment(body: Record<string, unknown>, no: (status: number, error: string, reason?: string) => Response, yes: (body: unknown) => Response) {
+  const code = String(body.code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  const given = body.reference === undefined ? null : String(body.reference).toUpperCase().replace(/[\s-]/g, '')
+  if (given !== null && !/^[A-Z0-9]{4,40}$/.test(given)) return no(400, 'Type the reference number from your receipt. It has only letters and numbers.')
+  const NO_BOOKING = 'This payment link doesn’t match a booking. Open the link again from where you got it.'
+  if (!/^[2-9A-HJ-NP-Z]{8}$/.test(code)) return no(404, NO_BOOKING)
+  const said = await rpc<{ found: boolean; reading: string; format: string | null; state: string; first: boolean }>('nyala_pay', { p_code: code, p_reference: given })
+  if (!said) return no(503, 'The payment page can’t reach your booking just now. Please try again in a minute.')
+  if (!said.found) return no(404, NO_BOOKING, 'pay_code')
+  if (said.first) {
+    EdgeRuntime.waitUntil(Promise.all([
+      slack(`A client says they’ve paid for a reading. <${ADMIN_PAGE}|Open the admin page> and check it under Payments.`),
+      mail('A payment to check on TheNyala', ['A client says they’ve paid for a reading. Check it under Payments on the admin page:', ADMIN_PAGE]),
+    ]))
+  }
+  return yes({ ok: true, reading: said.reading, format: said.format, state: said.state })
+}
 
 /** Saves through nyala_save_form, trying again for up to about 4 seconds while other forms are being saved. */
 async function save(form: string, row: Record<string, unknown>, client: string | null, pass: string | null): Promise<Saved | null> {
@@ -154,21 +178,40 @@ async function notify(form: 'intake' | 'contact', row: Record<string, unknown>, 
   const first = [s.first?.utm_source, s.first?.utm_campaign].filter(Boolean).join(' / ')
   lines.push('', '—', `Found you through: ${row.channel}${ad ? ` (${ad})` : s.referrer && s.referrer !== 'direct' ? ` (${s.referrer})` : ''}`)
   if (first && !ad.startsWith(first)) lines.push(`First came from: ${first}`)
-  lines.push('Reply to this email to answer them. All bookings and messages are in Supabase: Table Editor, nyala_leads.')
-  const sent = await mail(form === 'intake' ? `New ${row.reading} intake from ${row.name}` : `New message from ${row.name}`, lines, String(row.email))
-  if (sent) {
+  lines.push('Reply to this email to answer them. All bookings and messages are on the admin page: ' + ADMIN_PAGE)
+  const sent = await Promise.all([
+    slack(`New ${form === 'intake' ? 'booking' : 'message'} on TheNyala. <${ADMIN_PAGE}|Open the admin page> to read it.`),
+    mail(form === 'intake' ? `New ${row.reading} intake from ${row.name}` : `New message from ${row.name}`, lines, String(row.email)),
+  ])
+  if (sent.includes(true)) {
     await db(`${form === 'intake' ? 'nyala_intakes' : 'nyala_messages'}?id=eq.${id}`, 'PATCH', { notified_at: new Date().toISOString() })
       .catch(() => console.error('notified_at not saved'))
   }
 }
 
 function alertReader() {
-  return mail('TheNyala website: a flood of forms is being blocked', [
-    'Far more forms than usual are being sent to the website, which is what a bot attack looks like. The site is blocking it; nothing is needed from you right now.',
-    '',
-    'While it lasts, forms that look genuine are kept with the status "held" and not emailed to you. Please look through them once it is over (Supabase: Table Editor, nyala_leads, status = held) in case a real client is among them.',
-    'What was turned away is counted in nyala_blocked. This alert comes at most once every 6 hours.',
+  const what = 'Far more forms than usual are being sent to the website, which is what a bot attack looks like. The site is blocking it; nothing is needed from you right now.'
+  const then = 'While it lasts, forms that look genuine are kept under Held and not announced one by one. Please look through them on the admin page once it is over, in case a real client is among them.'
+  return Promise.all([
+    slack(`${what}\n${then} <${ADMIN_PAGE}|Open the admin page>`),
+    mail('TheNyala website: a flood of forms is being blocked', [what, '', then, ADMIN_PAGE, '', 'This alert comes at most once every 6 hours.']),
   ])
+}
+
+async function slack(message: string): Promise<boolean> {
+  const url = Deno.env.get('NYALA_SLACK_WEBHOOK')?.trim()
+  if (!url) return false
+  if (!url.startsWith('https://hooks.slack.com/')) { console.error('NYALA_SLACK_WEBHOOK is not a Slack webhook'); return false }
+  try {
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: message }), signal: AbortSignal.timeout(10_000),
+    })
+    if (!res.ok) console.error('slack failed', res.status)
+    return res.ok
+  } catch (e) {
+    console.error('slack failed', e instanceof Error ? e.name : 'failed') // never the address: it is a secret
+    return false
+  }
 }
 
 async function mail(subject: string, lines: string[], replyTo?: string): Promise<boolean> {
@@ -203,23 +246,6 @@ const LABELS: Record<string, string> = { // book.html's field names
   session_areas: 'Session areas, most important first', preferred_date: 'Preferred date', anything_else: 'Anything else',
 }
 const label = (k: string) => LABELS[k] ?? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
-
-/** The body as an object, or null when it is too big or not JSON. Stops reading at MAX_BODY. */
-async function readBody(req: Request): Promise<Record<string, unknown> | null> {
-  if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY || !req.body) return null
-  const decoder = new TextDecoder()
-  let size = 0, json = ''
-  try {
-    for await (const chunk of req.body) {
-      if ((size += chunk.length) > MAX_BODY) return null
-      json += decoder.decode(chunk, { stream: true })
-    }
-    const v = JSON.parse(json + decoder.decode())
-    return isObject(v) ? v : null
-  } catch {
-    return null
-  }
-}
 
 function db(path: string, method = 'GET', body?: unknown): Promise<Response> {
   return fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/${path}`, {

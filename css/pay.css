@@ -1,0 +1,36 @@
+/* The payment page (pay.html, 2026-12-28): the intake's sheet, with the booking's price, the QR pictures and one field. */
+.page-pay [hidden] { display: none !important; }
+.pay-sample { position: relative; z-index: 1; width: min(100%, 560px); margin: 0 auto 20px; padding: 12px 18px; text-align: center; font-size: 16px; line-height: 1.45; color: var(--night); background: #f3e2c4; border-radius: 3px; }
+.pay-wait { font-size: 17px; color: #71594b; }
+.pay { display: grid; gap: 30px; }
+.pay-sum { display: grid; gap: 10px; padding-bottom: 24px; border-bottom: 1px solid rgba(110, 31, 18, .2); }
+.pay-sum > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: baseline; gap: 14px; }
+.pay-sum dt { font-size: 15px; color: #71594b; }
+.pay-sum dd { font-size: 17px; line-height: 1.4; color: var(--night); overflow-wrap: anywhere; }
+#pay-price { font-size: 24px; font-weight: 500; line-height: 1.2; }
+#pay-code { font-weight: 500; letter-spacing: .06em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.pay-copy { min-height: 44px; margin: -10px 0; padding: 0 6px; font: inherit; font-size: 15px; color: var(--card-ink); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(110, 31, 18, .4); text-underline-offset: 4px; }
+.pay-copy:hover { text-decoration-color: currentColor; }
+.pay-steps { display: grid; gap: 32px; list-style: none; counter-reset: step; }
+.pay-steps li { counter-increment: step; }
+.pay-steps h2::before { content: counter(step) ". "; }
+@media (hover: hover) and (pointer: fine) { .pay-phone { display: none; } } /* only a phone can't scan its own screen */
+.pay-steps h2 { font-family: var(--second-face); font-weight: 400; font-synthesis: none; font-size: 26px; line-height: 1.2; color: var(--card-ink); }
+.pay-steps li > p:not(.hint) { margin-top: 8px; font-size: 16px; line-height: 1.55; color: #3c2118; }
+.page-pay .hint { font-size: 14px; }
+.page-pay .field-label { font-size: 15px; }
+.page-pay .field-error { font-size: 15px; }
+.pay-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px; margin: 18px 0 16px; }
+.pay-methods figure { display: grid; justify-items: start; gap: 10px; }
+.pay-methods img { width: min(100%, 220px); height: auto; padding: 10px; background: #fff; border: 1px solid #b9a391; border-radius: 3px; }
+.pay-methods figcaption { display: grid; justify-items: start; gap: 2px; font-size: 16px; line-height: 1.45; color: #3c2118; overflow-wrap: anywhere; }
+.pay-methods b { font-weight: 500; font-size: 18px; color: var(--night); }
+#pay-form { display: grid; justify-items: start; gap: 14px; margin-top: 14px; }
+#pay-form .field { width: 100%; }
+#pay-form .hero-cta { margin-top: 8px; }
+#pay-said .pay-copy { margin: -14px 0 0 -6px; }
+@media (max-width: 640px) {
+  .pay-sum > div { grid-template-columns: 1fr; gap: 0; }
+  .pay, .pay-wait, #pay-said { padding: 0 6px; }
+}
+@media print { .book-top, .pay-copy, #pay-form { display: none; } }

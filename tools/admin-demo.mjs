@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startLocal } from './nyala-local-db.mjs';
 import { codeAt, hashPassword, stepNow } from '../supabase/functions/nyala-admin/login.ts';
+import qrcode from '../js/vendor/qrcode.js';
 
 const PORT = Number(process.argv[2]) || 8091, SITE = `http://localhost:${PORT}`, ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PRACTICE = { email: 'practice@example.com', password: 'practice password only', secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP' };
@@ -38,7 +39,14 @@ await message('Dana Whitlock', 'done', 330, 'Thank you for the reading. I’ve l
 await booking('Sam Okafor', 'Digital Tarot Reading', 'held', 140, { tarot_format: 'One question', situation: 'Newly single.', question: 'How do I stop waiting for a message?', preferred_date: day(6) });
 await message('Best Rankings Team', 'held', 141, 'We can put your website on the first page of search results. Reply for prices.');
 await message('Crypto Growth Partner', 'spam', 400, 'Double your money in one week.');
+await local.db.query(`update public.nyala_intakes set pay_state = 'sent', pay_reference = '5012883417206', pay_sent_at = now() - interval '4 hours' where name = 'Theo Lindqvist'`);
+await local.db.query(`update public.nyala_intakes set pay_state = 'paid', pay_reference = '5012771904455', pay_sent_at = now() - interval '90 hours', paid_at = now() - interval '88 hours', paid_by = 'Practice' where name = 'Kenji Mori'`);
 await local.db.query(`insert into public.nyala_admins (email, name, password_hash, totp_secret) values ($1, 'Practice', $2, $3)`, [PRACTICE.email, await hashPassword(PRACTICE.password), PRACTICE.secret]);
+
+// ----- made-up prices and QR pictures: these can't take a payment
+const SAMPLE = `window.NYALA_PAY.prices = { 'Digital Tarot Reading': { 'One question': '₱111 (sample)', 'Three questions': '₱222 (sample)', 'Live 30-minute session': '₱333 (sample)' }, 'Birth Chart Reading': '₱444 (sample)', 'Birth Chart + Tarot Reading': '₱555 (sample)' };
+window.NYALA_PAY.methods = [{ name: 'GCash (sample)', image: '/practice/sample-qr.svg?GCash', account: 'Sample Name', number: '0900 000 0000' }, { name: 'Maya (sample)', image: '/practice/sample-qr.svg?Maya', account: 'Sample Name', number: '0900 000 0001' }];`;
+const sampleQr = () => { const q = qrcode(0, 'M'); q.addData('SAMPLE ONLY. This is not a payment code.'); q.make(); return q.createSvgTag({ cellSize: 6, margin: 12 }); };
 
 // ----- the practice start page
 const START = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Practice admin page</title>
@@ -49,6 +57,7 @@ code{font:600 18px ui-monospace,Consolas,monospace;background:#fffdf7;padding:2p
 <dl><dt>Email</dt><dd><code>${PRACTICE.email}</code></dd><dt>Password</dt><dd><code>${PRACTICE.password}</code></dd><dt>Code</dt><dd><code id="c">······</code> <span id="s"></span></dd></dl>
 <h2>Try the assistant’s first visit</h2><p><a href="/practice/setup" target="_blank">Open a setup link</a> to choose a password and add it to your phone. Each press makes a new link and cancels the one before.</p>
 <h2>Send yourself a booking</h2><p><a href="/book.html" target="_blank">Fill in the booking form</a> or <a href="/contact.html" target="_blank">write a message</a>. It appears under New within a minute.</p>
+<h2>Try a payment</h2><p>After the booking form, press <b>Go to payment</b> and type any number as the reference. The booking then shows under Payments on the admin page. The prices and QR pictures here are samples.</p>
 <script>const t=async()=>{const r=await(await fetch('/practice/code')).json();c.textContent=r.code;s.textContent='changes in '+r.left+' s'};t();setInterval(t,1000)</script>`;
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
@@ -66,12 +75,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === '/practice') return send(200, TYPES['.html'], START);
     if (pathname === '/practice/code') return send(200, TYPES['.json'], JSON.stringify({ code: await codeAt(PRACTICE.secret, stepNow()), left: 30 - Math.floor(Date.now() / 1000) % 30 }));
+    if (pathname === '/practice/sample-qr.svg') return send(200, TYPES['.svg'], sampleQr());
     if (pathname === '/practice/setup') return send(302, 'text/plain', '', { Location: await local.invite('assistant@example.com', 'Assistant', '/admin.html') });
 
     const file = path.join(ROOT, decodeURIComponent(pathname.endsWith('/') ? pathname + 'index.html' : pathname));
     if (!file.startsWith(ROOT + path.sep) || !existsSync(file) || !statSync(file).isFile()) return send(404, 'text/plain', 'Not found');
     // this copy's forms go to this copy's database, never to the live one
     if (pathname === '/js/site.js') return send(200, TYPES['.js'], readFileSync(file, 'utf8').replace(/formEndpoint: '[^']*'/, "formEndpoint: '/practice/nyala-submit'"));
+    if (pathname === '/js/pay-settings.js') return send(200, TYPES['.js'], readFileSync(file, 'utf8') + SAMPLE);
     const { size } = statSync(file), range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''), from = range ? Number(range[1]) : 0, to = range && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
     if (from > to) return send(416, 'text/plain', '');
     res.writeHead(range ? 206 : 200, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': to - from + 1, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache',

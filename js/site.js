@@ -114,13 +114,20 @@
         await pause(Math.max(0, 3300 - (Date.now() - mine.at)));
         response = await ask({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, pass: mine.value, fields: data, source: source() }) });
       } catch { /* no connection: try again below */ }
-      if (response && response.ok) { pass = null; return { sent: true }; }
       if (response) { try { said = await response.json(); } catch { /* no words */ } }
+      if (response && response.ok) { pass = null; return { sent: true, code: said.code }; } // code: a booking's, for its payment page
       if (said.code === 'pass') pass = null;
       const passing = !response || response.status >= 500 || said.code === 'pass';
       if (!passing || tries >= 3) throw new Error(response && response.status < 500 ? said.error || '' : '');
       await pause(800 * tries);
     }
+  }
+  // The payment page (js/pay.js): what a booking's code is for, or, with a reference number, "I've paid"
+  async function payment(code, reference) {
+    const response = await ask({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: 'payment', code, reference }) }).catch(() => null);
+    const said = response ? await response.json().catch(() => ({})) : {};
+    if (!response || !response.ok) throw Object.assign(new Error(said.error || ''), { status: response ? response.status : 0 });
+    return said;
   }
   document.addEventListener('focusin', e => { // the visitor has started on a form
     if (SETTINGS.formEndpoint && e.target.closest('#intake, #contact')) getPass().catch(() => {});
@@ -205,5 +212,5 @@
     }
   });
 
-  window.NyalaSite = { settings: SETTINGS, send, track, source, chooseCookies: choose };
+  window.NyalaSite = { settings: SETTINGS, send, payment, track, source, chooseCookies: choose };
 })();

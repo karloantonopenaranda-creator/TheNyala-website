@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay for your reading — TheNyala</title>
+<!-- Each booking's own payment page (2026-12-28), opened as pay.html#ITS-CODE from the booking's thank-you or a link in an
+     email. Prices and QR pictures come from js/pay-settings.js. Kept out of search and out of sitemap.xml. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=20261228-publish">
+<link rel="stylesheet" href="css/site.css?v=20261228-pay">
+<link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
+<link rel="stylesheet" href="css/pay.css?v=20261228-pay">
+<script>document.documentElement.classList.add('has-living-collage')</script>
+<script src="js/site.js?v=20261228-pay"></script>
+<script src="js/pay-settings.js?v=20261228-pay"></script>
+<script src="js/pay.js?v=20261228-pay" defer></script>
+</head>
+<body class="page-pay">
+
+<!-- the site's button: tints the client's original frame -->
+<svg class="button-filter-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+  <filter id="button-rust-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#6e1f12"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-cream-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#f6f0e6"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-deep-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#2a0c07"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="button-light-ink" color-interpolation-filters="sRGB"><feFlood flood-color="#fffaf0"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+</defs></svg>
+
+<header class="book-top">
+  <a class="book-mark" href="index.html">TheNyala</a>
+  <a class="book-compare" href="contact.html">Ask a question</a>
+</header>
+
+<main class="intake-page">
+  <img class="intake-lines" src="assets/collage/nyala-lines.webp" alt="" width="1920" height="1080" decoding="async">
+  <div class="intake-intro">
+    <h1>Pay for your reading</h1>
+    <p>Pay from your own bank or e-wallet app. We never see your card or your login.</p>
+  </div>
+
+  <p class="pay-sample" id="pay-sample" hidden>This is a sample to look at. Its price and QR pictures aren’t real, and nothing here can take a payment.</p>
+  <div class="sheet">
+    <p class="pay-wait" id="pay-wait" role="status">Opening your booking…</p>
+    <noscript><p>This page needs JavaScript to open your booking.</p></noscript>
+
+    <div class="pay" id="pay-do" hidden>
+      <dl class="pay-sum">
+        <div><dt>Reading</dt><dd id="pay-reading"></dd></div>
+        <div><dt>Price</dt><dd id="pay-price"></dd></div>
+        <div><dt>Booking code</dt><dd><span id="pay-code"></span> <button type="button" class="pay-copy" data-copy="pay-code">Copy<span class="sr-only"> the booking code</span></button></dd></div>
+      </dl>
+      <ol class="pay-steps">
+        <li>
+          <h2>Scan and pay</h2>
+          <p>Send the exact price, and put your booking code in the note or message if your app has one.</p>
+          <p class="pay-phone"><strong>Paying on this phone?</strong> Take a screenshot of a QR picture, then upload it where your app scans a QR.</p>
+          <div class="pay-methods" id="pay-methods"></div>
+        </li>
+        <li>
+          <h2>Tell us you’ve paid</h2>
+          <form class="intake" id="pay-form" novalidate>
+            <label class="field"><span class="field-label">Reference number on your receipt</span>
+              <input name="reference" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" required aria-describedby="pay-hint pay-error">
+              <small class="hint" id="pay-hint">Your app shows it once the payment has gone through. Keep the receipt.</small></label>
+            <p class="field-error" id="pay-error" role="alert"></p>
+            <button type="submit" class="hero-cta">I’ve paid</button>
+          </form>
+        </li>
+      </ol>
+    </div>
+
+    <div class="intake-thanks" id="pay-said" hidden tabindex="-1">
+      <h2 id="pay-said-title"></h2>
+      <p id="pay-said-text"></p>
+      <button type="button" class="pay-copy" id="pay-again" hidden>Change the reference number</button>
+      <a class="hero-cta" id="pay-home" href="index.html">Back to the home page</a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

@@ -93,5 +93,18 @@
   .tabs { gap: 0; justify-content: space-between; }
   .tabs button { padding: 0 8px; }
   .tabs .n:not(.waiting) { display: none; }
+  .tabs:has(button:nth-child(6)) { display: grid; grid-template-columns: repeat(3, 1fr); } /* with Payments: two rows */
 }
 @media print { .admin-top, .tabs, .list, .acts, .reader .back, .reader .plain { display: none !important; } .panes { display: block; } .reader { border: 0; background: none; } }
+
+/* a booking's payment */
+.pay-tag { font-weight: 500; color: var(--card-ink) !important; }
+.pay-part { margin: 0 0 26px; padding: 18px 20px 20px; background: #fffdf7; border: 1px solid #d3bfa6; border-radius: 4px; }
+.pay-part.is-sent { background: #f3e2c4; border-color: #b89d7e; }
+.pay-part h3 { font-size: 20px; font-weight: 500; line-height: 1.25; }
+.pay-part p { max-width: 60ch; margin-top: 6px; }
+.pay-part .pay-warning { font-weight: 500; color: #7d1b13; }
+.reader .pay-part dl { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 24px; margin-top: 14px; }
+.pay-part dd { font-variant-numeric: lining-nums tabular-nums; }
+.pay-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 18px; }
+@media print { .pay-acts { display: none; } }

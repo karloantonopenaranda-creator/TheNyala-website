@@ -38,8 +38,8 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261228-publish">
-<link rel="stylesheet" href="css/site.css?v=20261228-supabase">
-<script src="js/site.js?v=20261228-guard"></script>
+<link rel="stylesheet" href="css/site.css?v=20261228-pay">
+<script src="js/site.js?v=20261228-pay"></script>
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="stylesheet" href="css/intake-frame.css?v=20261204-loop2">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
@@ -237,11 +237,16 @@
     <div class="intake-thanks" id="thanks" hidden tabindex="-1">
       <h2>Thank you</h2>
       <p>Your <strong id="thanks-reading"></strong> intake is in, <span id="thanks-name"></span>. <span id="thanks-next"></span></p>
-      <a class="hero-cta" href="index.html">Back to the home page</a>
+      <div class="thanks-pay" id="thanks-pay" hidden>
+        <p>One step is left: your payment of <strong id="thanks-price"></strong>, by QR from your bank or e-wallet app.</p>
+        <a class="hero-cta" id="thanks-pay-link" href="pay.html">Go to payment</a>
+      </div>
+      <a class="hero-cta" id="thanks-home" href="index.html">Back to the home page</a>
     </div>
   </div>
 </main>
 
-<script src="js/booking.js?v=20261228-supabase"></script>
+<script src="js/pay-settings.js?v=20261228-pay"></script>
+<script src="js/booking.js?v=20261228-pay"></script>
 </body>
 </html>

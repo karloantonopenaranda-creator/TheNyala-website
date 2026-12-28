@@ -320,13 +320,20 @@
     summary.textContent = '';
     (window.NyalaSite ? window.NyalaSite.send('intake', data) : Promise.resolve({ sent: false })).then(result => {
       if (result.sent) window.NyalaSite.track('booking_sent', { reading: data.reading });
-      thank(data, live, when);
+      thank(data, live, when, result.code);
     }).catch(err => {
       send.removeAttribute('aria-busy'); send.disabled = false; send.textContent = label;
       summary.textContent = err.message || 'Your intake couldn’t be sent just now. Check your connection and press Send my intake again; your answers are still here.';
     });
   });
-  function thank(data, live, when) {
+  function thank(data, live, when, code) {
+    // with a price and a QR picture set (js/pay-settings.js), the thank-you leads on to the booking's payment page
+    const price = code && window.NYALA_PAY ? window.NYALA_PAY.priceOf(data.reading, data.tarot_format) : '';
+    if (price) {
+      document.getElementById('thanks-price').textContent = price;
+      document.getElementById('thanks-pay-link').href = `pay.html#${window.NYALA_PAY.showCode(code)}`;
+      document.getElementById('thanks-pay').hidden = false; document.getElementById('thanks-home').hidden = true;
+    }
     document.getElementById('thanks-name').textContent = data.name;
     document.getElementById('thanks-reading').textContent = data.reading;
     document.getElementById('thanks-next').textContent = live

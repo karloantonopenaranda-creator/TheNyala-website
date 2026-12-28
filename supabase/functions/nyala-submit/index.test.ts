@@ -7,7 +7,7 @@ type Handler = (r: Request) => Promise<Response>
 let handler: Handler, pending: Promise<unknown>[] = []
 const calls: { url: string; body: any }[] = []
 let requirePass = true, answer: (body: any) => any = () => ({ result: 'saved', id: 1, status: 'new' })
-const env: Record<string, string> = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'eyJtest', RESEND_API_KEY: 'k', NYALA_NOTIFY_TO: 'reader@example.com' }
+const env: Record<string, string> = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'eyJtest', RESEND_API_KEY: 'k', NYALA_NOTIFY_TO: 'reader@example.com', NYALA_SLACK_WEBHOOK: 'https://hooks.slack.com/services/T/B/x' }
 Object.assign(globalThis, {
   Deno: { env: { get: (k: string) => env[k] }, serve: (h: Handler) => { handler = h } },
   EdgeRuntime: { waitUntil: (p: Promise<unknown>) => pending.push(p) },
@@ -96,4 +96,15 @@ test('every field name on the booking page is kept, with its answer', async () =
   assert.equal((await post({ form: 'intake', fields, pass: await agedPass() })).status, 200)
   const row = saves()[0].body.p_row
   assert.deepEqual(Object.keys(row.answers).sort(), [...names].filter((n) => !['name', 'email', 'reading'].includes(n)).sort()); await settle()
+})
+test('Slack is told that something arrived, and never who or what', async () => {
+  answer = () => ({ result: 'saved', id: 6, status: 'new' }); calls.length = 0
+  await post({ ...form, fields: { name: 'Marisol Vega', email: 'marisol@example.com', message: 'my private question' }, pass: await agedPass() }); await settle()
+  const said = calls.filter((c) => c.url.startsWith('https://hooks.slack.com/')).map((c) => c.body.text)
+  assert.equal(said.length, 1); assert.match(said[0], /New message on TheNyala/); assert.doesNotMatch(said[0], /marisol|vega|private/i)
+})
+test('with Resend on hold and no Slack address, forms are still saved and nothing is sent anywhere', async () => {
+  const { RESEND_API_KEY: k, NYALA_SLACK_WEBHOOK: w } = env; delete env.RESEND_API_KEY; delete env.NYALA_SLACK_WEBHOOK; calls.length = 0
+  assert.equal((await post({ ...form, pass: await agedPass() })).status, 200); await settle()
+  assert.equal(calls.filter((c) => !c.url.startsWith('http://db')).length, 0); Object.assign(env, { RESEND_API_KEY: k, NYALA_SLACK_WEBHOOK: w })
 })

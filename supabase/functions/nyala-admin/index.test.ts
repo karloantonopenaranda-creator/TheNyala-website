@@ -128,3 +128,51 @@ test('when the database can’t be reached it says so, and does not sign anyone 
   try { assert.equal((await ask({ action: 'list' }, { session })).status, 503) } finally { local.state.down = false }
   assert.equal((await ask({ action: 'list' }, { session })).status, 200)
 })
+
+// ----- paying by QR: the site's function and the admin page's, together
+const site = async (body: any) => { const r = await local.functions['nyala-submit'](new Request('http://f/', { method: 'POST', body: JSON.stringify(body), headers: { origin: SITE, 'cf-connecting-ip': `10.7.0.${ip++ & 255}` } })); return { status: r.status, ...(await r.json()) } }
+const book = async (name: string, reading = 'Birth Chart Reading', more = {}) => (await site({ form: 'intake', fields: { name, email: 'client@example.com', reading, ...more } })).code as string
+const row = (code: string) => one('select * from public.nyala_intakes where pay_code = $1', [code])
+test('payment: from the form to the code, the reference number, the Payments tab and paid', async () => {
+  await local.db.query('update public.nyala_guard set flood_after = 1000')
+  const { session } = await join('pay@example.com', 'Payer'), s = { session }
+  const code = await book('Nadia Cole', 'Digital Tarot Reading', { tarot_format: 'One question (PDF and audio)', question: 'Q' })
+  assert.match(code, /^[2-9A-HJ-NP-Z]{8}$/)
+  const shown = `${code.slice(0, 4)}-${code.slice(4)}`.toLowerCase()
+  assert.deepEqual(await site({ form: 'payment', code: shown }), { status: 200, ok: true, reading: 'Digital Tarot Reading', format: 'One question (PDF and audio)', state: 'unpaid' })
+  for (const reference of ['', 'ab', '12 34<b>', 'x'.repeat(41)]) assert.equal((await site({ form: 'payment', code, reference })).status, 400, reference)
+  assert.equal((await row(code)).pay_state, 'unpaid')
+  assert.equal((await site({ form: 'payment', code: shown, reference: ' 5012 883-417206 ' })).state, 'sent')
+  const { id } = await row(code), list = await ask({ action: 'list', status: 'payments' }, s)
+  assert.deepEqual([list.items.map((i: any) => [i.id, i.pay_state]), list.counts.payments], [[[id, 'sent']], 1])
+  await ask({ action: 'mark', kind: 'booking', id, status: 'replied' }, s)
+  assert.equal((await ask({ action: 'list', status: 'payments' }, s)).items.length, 1, 'still there once replied to')
+  assert.equal((await ask({ action: 'item', kind: 'booking', id }, s)).item.pay.reference, '5012883417206')
+  const paid = (await ask({ action: 'pay', id, state: 'paid' }, s)).item
+  assert.deepEqual([paid.pay.state, paid.pay.paid_by, paid.status, Boolean(paid.pay.paid_at)], ['paid', 'Payer', 'replied', true])
+  assert.equal((await ask({ action: 'list', status: 'payments' }, s)).counts.payments, undefined)
+  assert.equal((await site({ form: 'payment', code, reference: '9999999' })).state, 'paid'); assert.equal((await row(code)).pay_reference, '5012883417206', 'a checked payment stays as it is')
+  const undone = (await ask({ action: 'pay', id, state: 'sent' }, s)).item.pay; assert.deepEqual([undone.state, undone.paid_by, undone.paid_at], ['sent', null, null])
+  assert.equal((await ask({ action: 'pay', id, state: 'free' }, s)).item.pay.state, 'sent')
+})
+test('payment: a wrong code shows nothing, a client can’t mark themselves paid, and one receipt used twice is pointed out', async () => {
+  const { session } = await join('twice@example.com', 'Twice'), a = await book('First One'), b = await book('Second One'), c = await book('Third One')
+  for (const code of ['', 'ZZZZZZZZ', "' or 1=1", undefined]) assert.deepEqual(Object.keys(await site({ form: 'payment', code })), ['status', 'error'])
+  assert.deepEqual(Object.keys(await site({ form: 'payment', code: a })).sort(), ['format', 'ok', 'reading', 'state', 'status'], 'no name, email or answers')
+  const { id } = await row(b)
+  assert.equal((await ask({ action: 'pay', id, state: 'paid' })).status, 401); assert.equal((await site({ form: 'payment', code: b, state: 'paid' })).state, 'unpaid')
+  await site({ form: 'payment', code: a, reference: 'ABC-123' }); await site({ form: 'payment', code: b, reference: 'abc 123' }); await site({ form: 'payment', code: c, reference: 'other1' })
+  const used = async (code: string) => (await ask({ action: 'item', kind: 'booking', id: (await row(code)).id }, { session })).item.pay.used_by
+  assert.deepEqual([await used(b), await used(c)], ['First One', null])
+})
+test('payment: the same form sent twice gives the same code, and a message has none', async () => {
+  const now = Date.now; Date.now = () => now() - 10_000
+  const { pass } = await (async () => { try { return await (await local.functions['nyala-submit'](new Request('http://f/', { headers: { origin: SITE, 'cf-connecting-ip': '10.8.0.1' } }))).json() } finally { Date.now = now } })()
+  const form = { form: 'intake', pass, fields: { name: 'Twice Sent', email: 'client@example.com', reading: 'Birth Chart Reading' } }
+  const first = await site(form), second = await site(form)
+  assert.ok(first.code); assert.equal(second.code, first.code); assert.equal((await one(`select count(*)::int as n from public.nyala_intakes where name = 'Twice Sent'`)).n, 1)
+  assert.deepEqual(await site({ form: 'contact', fields: { name: 'M', email: 'client@example.com', message: 'hi' } }), { status: 200, ok: true })
+})
+test('payment: codes don’t repeat', async () => {
+  assert.equal((await one('select count(distinct public.nyala_pay_code())::int as n from generate_series(1, 20000)')).n, 20000)
+})

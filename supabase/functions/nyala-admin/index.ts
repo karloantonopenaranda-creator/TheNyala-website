@@ -117,12 +117,14 @@ async function signedIn(body: Record<string, unknown>, session: string): Promise
   const kind = body.kind === 'booking' ? 'booking' : 'message', id = Number.isSafeInteger(body.id) ? body.id : 0
   switch (body.action) {
     case 'list': {
-      const status = ['new', 'replied', 'done', 'held', 'spam'].includes(String(body.status)) ? body.status : 'new'
+      const status = ['new', 'payments', 'replied', 'done', 'held', 'spam'].includes(String(body.status)) ? body.status : 'new'
       const before = typeof body.before === 'string' && !Number.isNaN(Date.parse(body.before)) ? body.before : null
       return await rpc('nyala_admin_list', { p_token: session, p_status: status, p_before: before, p_quiet: body.quiet === true })
     }
     case 'item': return await rpc('nyala_admin_item', { p_token: session, p_kind: kind, p_id: id })
     case 'mark': return await rpc('nyala_admin_mark', { p_token: session, p_kind: kind, p_id: id, p_status: String(body.status) })
+    // the assistant has looked for the payment in the business's own bank or e-wallet app, and says what they found
+    case 'pay': return await rpc('nyala_admin_pay', { p_token: session, p_id: id, p_state: String(body.state) })
     case 'logout': await rpc('nyala_admin_close', { p_token: session }); return { ok: true }
   }
   return null

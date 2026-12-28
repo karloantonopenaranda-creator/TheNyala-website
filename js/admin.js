@@ -4,6 +4,7 @@
 const HERE = ['localhost', '127.0.0.1'].includes(location.hostname); // the practice copy, run by tools/admin-demo.mjs
 const API = HERE ? '/practice/nyala-admin' : 'https://uajmxaptkmtwjrerfjcw.supabase.co/functions/v1/nyala-admin';
 const $ = id => document.getElementById(id);
+const PAY = window.NYALA_PAY; // prices and QR pictures, from js/pay-settings.js
 
 const el = (tag, props = {}, ...inside) => {
   const node = document.createElement(tag);
@@ -14,6 +15,7 @@ const el = (tag, props = {}, ...inside) => {
 
 const TABS = {
   new: ['New', 'Nothing waiting. New bookings and messages show up here by themselves.'],
+  payments: ['Payments', 'No payments to check. When a client says they’ve paid, their booking shows up here.'],
   replied: ['Replied', 'Nothing here yet. Mark a booking as replied once you’ve written back.'],
   done: ['Done', 'Nothing here yet. Mark a booking as done once the reading is finished.'],
   held: ['Held', 'Nothing held. If bots flood the forms, anything that looks genuine waits here for you to check.'],
@@ -145,15 +147,17 @@ async function load({ older = false, quiet = false } = {}) {
 }
 function draw() {
   const focused = document.activeElement?.closest?.('#items a')?.getAttribute('href');
-  $('tabs').replaceChildren(...Object.entries(TABS).map(([key, [name]]) => {
-    const n = counts[key] || 0, waiting = n > 0 && (key === 'new' || key === 'held');
+  const tabs = Object.entries(TABS).filter(([key]) => key !== 'payments' || PAY.methods.length || counts.payments || tab === key);
+  $('tabs').replaceChildren(...tabs.map(([key, [name]]) => {
+    const n = counts[key] || 0, waiting = n > 0 && ['new', 'payments', 'held'].includes(key);
     return el('button', { type: 'button', 'aria-current': String(key === tab), onclick: () => pick(key) }, name, n ? el('span', { className: waiting ? 'n waiting' : 'n' }, String(n)) : null);
   }));
   document.title = `${counts.new ? `(${counts.new}) ` : ''}Bookings — TheNyala`;
   $('list-about').textContent = 'These came in while the forms were being flooded. Check whether each one is a real client.';
   $('list-about').hidden = tab !== 'held' || !items.length;
   $('items').replaceChildren(...items.map(i => el('li', {}, el('a', { href: `#${keyOf(i)}`, 'aria-current': String(Boolean(open) && keyOf(open) === keyOf(i)) },
-    el('b', {}, i.name), el('time', { dateTime: i.created_at }, brief(i.created_at)), el('span', {}, i.reading || 'Message')))));
+    el('b', {}, i.name), el('time', { dateTime: i.created_at }, brief(i.created_at)), el('span', {}, i.reading || 'Message'),
+    i.pay_state === 'sent' ? el('span', { className: 'pay-tag' }, 'Payment to check') : i.pay_state === 'paid' ? el('span', { className: 'pay-tag' }, 'Paid') : null))));
   if (focused) $('items').querySelector(`a[href="${focused}"]`)?.focus();
   $('empty').textContent = TABS[tab][1]; $('empty').hidden = items.length > 0; $('more').hidden = !more;
 }
@@ -187,6 +191,34 @@ const copier = (label, what) => el('button', { type: 'button', className: 'plain
 } }, label);
 const replyTo = item => `mailto:${encodeURIComponent(item.email).replace('%40', '@')}?subject=${encodeURIComponent(item.reading ? `Your ${item.reading} with TheNyala` : 'Your message to TheNyala')}&body=${encodeURIComponent(`Hi ${item.name},\r\n\r\n`)}`;
 
+// A booking's payment. The client only says they've paid: it counts once the money is seen in the business's own app.
+function payPart(item) {
+  const p = item.pay, price = p && PAY.priceOf(item.reading, item.answers?.tarot_format);
+  if (!p || (p.state === 'unpaid' && (!price || ['held', 'spam'].includes(item.status)))) return null;
+  const act = (state, label, main) => el('button', { type: 'button', className: main ? 'main-button' : 'side-button', onclick: e => markPay(state, e.currentTarget) }, label);
+  const row = (k, v) => v ? el('div', {}, el('dt', {}, k), el('dd', {}, v)) : null;
+  return el('section', { className: `pay-part is-${p.state}` },
+    el('h3', {}, { unpaid: 'Not paid yet', sent: 'Payment to check', paid: 'Paid' }[p.state]),
+    p.state === 'sent' ? el('p', {}, 'Look for this payment in your own bank or e-wallet app. Mark it only once you see the money there: a number or a screenshot from the client isn’t proof.') : null,
+    p.used_by && p.state !== 'paid' ? el('p', { className: 'pay-warning' }, `Careful: this reference number was also given for ${p.used_by}’s booking.`) : null,
+    el('dl', {}, row('Price', price), row('Reference number', p.reference), row('Booking code', PAY.showCode(p.code)), p.state === 'sent' ? row('Told us', long(p.sent_at)) : null,
+      p.state === 'paid' ? row('Checked', `${long(p.paid_at)}, by ${p.paid_by}`) : null),
+    el('div', { className: 'pay-acts' },
+      ...{ unpaid: [act('paid', 'Mark as paid')], sent: [act('paid', 'Payment received', true), act('unpaid', 'I can’t find it')], paid: [act(p.reference ? 'sent' : 'unpaid', 'Undo')] }[p.state],
+      p.state === 'paid' ? null : copier('Copy payment link', () => new URL(`pay.html#${PAY.showCode(p.code)}`, location.href).href)));
+}
+async function markPay(state, button) {
+  if (button.getAttribute('aria-busy') === 'true') return;
+  button.setAttribute('aria-busy', 'true');
+  const was = open;
+  try {
+    const { item } = await ask('pay', { id: was.id, state });
+    if (!item) throw new Problem('That one is no longer there. Reload the page to see what is.', 404);
+    if (open === was) { open = item; drawReader(); $('reader').querySelector('h2').focus({ preventScroll: true }); }
+    await load();
+  } catch (err) { button.removeAttribute('aria-busy'); if (err.status !== 401) problem(err.message); }
+}
+
 function drawReader() {
   $('desk').classList.toggle('is-open', Boolean(open));
   if (!open) { $('reader').replaceChildren(el('p', { className: 'blank' }, 'Choose a booking or message to read it.')); return; }
@@ -200,6 +232,7 @@ function drawReader() {
     el('div', { className: 'acts' },
       ['held', 'spam'].includes(open.status) ? null : el('a', { className: open.status === 'new' ? 'main-button' : 'side-button', href: replyTo(open) }, 'Reply by email'),
       ...MOVES[open.status].map(([to, label], i) => el('button', { type: 'button', className: open.status === 'held' && !i ? 'main-button' : 'side-button', onclick: e => move(to, e.currentTarget) }, label))),
+    payPart(open) || '',
     open.kind === 'message' ? el('p', { className: 'message' }, open.message)
       : answers.length ? el('dl', {}, ...answers.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v)))) : el('p', { className: 'blank' }, 'No answers came with this booking.'));
 }
