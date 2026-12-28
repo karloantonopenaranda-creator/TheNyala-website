@@ -5,8 +5,8 @@
   // three formats: one question or three (key "tarot", with data-q picking the question fields), sent as a PDF with an
   // audio recording, or the live 30-minute session (key "session").
   // The form is shown a step at a time (.step): Your reading, About you, then the steps the reading needs
-  // (data-step-for: Your birth chart, Your questions, Your reading date), then Check and send, which lists every answer
-  // with a way back to change it. Continue checks only the step in view. The progress line above the sheet names the
+  // (data-step-for: Your birth chart, Your questions, Your reading date), then Check your answers, which lists every answer
+  // with a way back to change it, and Payment, which comes before sending. Continue checks only the step in view. The progress line above the sheet names the
   // steps; steps already reached can be revisited from it.
   // A card's "Choose this reading" button on the home page links here with ?reading=tarot|chart|combo, which preselects
   // that reading (the older ?reading=session still works).
@@ -22,7 +22,7 @@
     chart: 'Birth Chart Reading: your natal chart, read from the moment you were born and sent as a PDF with an audio recording.',
     combo: 'Birth Chart + Tarot Reading: your chart and the cards together, in a live session of 60 to 70 minutes by video call.',
   };
-  const STEP_NAMES = { reading: 'Your reading', about: 'About you', chart: 'Your birth chart', questions: 'Your questions', date: 'Your date', check: 'Check and send' };
+  const STEP_NAMES = { reading: 'Your reading', about: 'About you', chart: 'Your birth chart', questions: 'Your questions', date: 'Your date', check: 'Check', pay: 'Payment' };
   const paneSub = document.getElementById('pane-sub');
 
   // Each message names what's missing and how to put it right
@@ -41,6 +41,7 @@
     preferred_date: 'Please choose a preferred date for your reading.',
   };
 
+  const PAY = window.NYALA_PAY;
   const steps = [...form.querySelectorAll('.step')];
   const tried = new Set(); // steps the visitor has tried to leave: their errors show, then update live
 
@@ -173,6 +174,7 @@
     const v = el.value.trim(), m = MESSAGES[el.name];
     if (el.name === 'email') return !v ? m[0] : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? m[1] : '';
     if (el.name === 'dob') return !v ? m[0] : v > el.max ? m[1] : '';
+    if (el.name === 'pay_reference') return v || el.required ? PAY.wrongReference(v) : '';
     return el.required && !v ? m : '';
   }
   function validate(scope, moveFocus) {
@@ -181,7 +183,7 @@
       readingError.textContent = 'Please choose a reading first.';
       count++; first = form.querySelector('[name=reading]');
     }
-    scope.querySelectorAll('input[required], textarea[required]').forEach(el => {
+    scope.querySelectorAll('input[required], textarea[required], [name=pay_reference]').forEach(el => {
       const msg = el.disabled ? '' : problem(el), err = errorFor(el);
       if (el.closest('.qlist')) { // the three questions share one message slot
         const slot = el.closest('.qlist'); if (!slot._msgs) slot._msgs = {};
@@ -237,6 +239,8 @@
     back.hidden = at === 0; navNote.hidden = at !== 0; next.hidden = last; send.hidden = !last;
     summary.textContent = '';
     if (seq[at].dataset.step === 'check') buildCheck();
+    if (seq[at].dataset.step === 'pay') buildPay();
+    keepDraft();
     renderProgress();
     if (focus) {
       seq[at].querySelector('.step-title').focus({ preventScroll: true });
@@ -279,12 +283,15 @@
     });
     return rows;
   }
-  function buildCheck() {
-    const list = document.getElementById('check-list'), seq = sequence();
+  const chosen = () => { // the reading and its format, in the words the reader and the prices use
     const picked = form.querySelector('[name=reading]:checked').value;
-    const reading = picked === 'tarot' ? `${NAMES.tarot}, ${FORMATS[form.querySelector('[name=tarot_format]:checked').value]}` : NAMES[picked];
+    return { reading: NAMES[picked], format: picked === 'tarot' ? FORMATS[form.querySelector('[name=tarot_format]:checked').value] : '' };
+  };
+  function buildCheck() {
+    const list = document.getElementById('check-list'), seq = sequence(), { reading: name, format } = chosen();
+    const reading = format ? `${name}, ${format}` : name;
     const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const groups = seq.slice(0, -1).map((step, i) => {
+    const groups = seq.slice(0, seq.findIndex(s => s.dataset.step === 'check')).map((step, i) => {
       const rows = step.dataset.step === 'reading' ? [['Reading', reading]] : answersIn(step);
       return `<section class="check-group"><div class="check-head"><h3>${STEP_NAMES[step.dataset.step]}</h3>`
         + `<button type="button" class="check-change" data-goto="${i}">Change<span class="sr-only"> ${STEP_NAMES[step.dataset.step].toLowerCase()}</span></button></div><dl>`
@@ -295,10 +302,56 @@
   }
   document.getElementById('check-list').addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (b) show(+b.dataset.goto); });
 
+  // ----- Payment, before sending: the price and the QR pictures, and the receipt's number, which is required once there is
+  // something to pay with. Until then the step says so, and nobody is held up by it.
+  function buildPay() {
+    const { reading, format } = chosen(), price = PAY.priceOf(reading, format), $ = id => document.getElementById(id);
+    $('pay-lead').textContent = price ? 'Pay first, then send your intake. We never see your card or your login.'
+      : 'Paying by QR opens soon. For now, send your intake without paying, and your reader will email you the price and how to pay.';
+    $('pay-how').textContent = price ? 'Send the exact price from your bank or e-wallet app. If the app has a note or message, put your name in it.'
+      : 'Once it opens, you’ll scan one of these with your bank or e-wallet app, then type the number on your receipt below.';
+    $('pay-phone').hidden = !price;
+    $('pay-reading').textContent = format ? `${reading}, ${format.replace(/\s*\(.*\)$/, '').toLowerCase()}` : reading;
+    $('pay-price').textContent = price || 'Price coming soon';
+    $('pay-optional').hidden = !!price; form.querySelector('[name=pay_reference]').required = !!price;
+    PAY.draw($('pay-methods'), !!price);
+  }
+
+  // ----- the answers stay in this tab until they are sent: paying on a phone means leaving for another app, and the browser
+  // may reload this page meanwhile. Nothing is kept once the form is sent or the tab is closed.
+  const DRAFT = 'nyala-intake';
+  const kept = () => [...form.querySelectorAll('input[name]:not([type=hidden]):not([name=company]), textarea[name]')];
+  const chipGroups = [...form.querySelectorAll('.chips')], datePicks = [...form.querySelectorAll('.datepick')];
+  let sent = false;
+  function keepDraft() {
+    if (sent) return;
+    const draft = { from: location.search, step: sequence()[at].dataset.step, fields: kept().map(el => (el.type === 'radio' ? el.checked : el.value)),
+      chips: chipGroups.map(g => [...g.children].map((b, i) => [+b.dataset.rank || 0, i]).filter(([rank]) => rank).sort((a, b) => a[0] - b[0]).map(([, i]) => i)),
+      dates: datePicks.map(p => p.querySelector('input').value) };
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(draft)); } catch { /* storage blocked: the form works as before */ }
+  }
+  function dropDraft() { sent = true; try { sessionStorage.removeItem(DRAFT); } catch { /* as above */ } }
+  function readDraft() { // null when there is none, or it was kept by another version of this page
+    try { const d = JSON.parse(sessionStorage.getItem(DRAFT)); return d && d.fields.length === kept().length && d.chips.length === chipGroups.length && d.dates.length === datePicks.length ? d : null; } catch { return null; }
+  }
+  function fillFrom(draft) {
+    kept().forEach((el, i) => { if (el.type === 'radio') el.checked = draft.fields[i]; else el.value = draft.fields[i]; });
+    conf.dispatchEvent(new Event('input'));
+    draft.chips.forEach((order, g) => order.forEach(i => chipGroups[g].children[i]?.click()));
+    draft.dates.forEach((date, p) => { // turn the calendar to the month, then choose the day, unless it has passed
+      for (let month = 0; date && month < 8; month++) {
+        const day = datePicks[p].querySelector(`[data-iso="${CSS.escape(date)}"]`);
+        if (day) { day.click(); break; }
+        datePicks[p].querySelectorAll('.datepick-nav')[1].click();
+      }
+    });
+  }
+  ['input', 'change', 'click'].forEach(type => form.addEventListener(type, keepDraft));
+
   // ----- send
   form.addEventListener('submit', e => {
     e.preventDefault();
-    if (sequence()[at].dataset.step !== 'check') { next.click(); return; } // Enter in a field moves on rather than sending early
+    if (at < sequence().length - 1) { next.click(); return; } // Enter in a field moves on rather than sending early
     steps.forEach(s => tried.add(s));
     if (!validate(form, false)) { // something earlier is missing after all: go back to it
       const bad = form.querySelector('[aria-invalid="true"], .chips.is-invalid, .datepick.is-invalid');
@@ -320,25 +373,20 @@
     summary.textContent = '';
     (window.NyalaSite ? window.NyalaSite.send('intake', data) : Promise.resolve({ sent: false })).then(result => {
       if (result.sent) window.NyalaSite.track('booking_sent', { reading: data.reading });
-      thank(data, live, when, result.code);
+      dropDraft();
+      thank(data, live, when);
     }).catch(err => {
       send.removeAttribute('aria-busy'); send.disabled = false; send.textContent = label;
-      summary.textContent = err.message || 'Your intake couldn’t be sent just now. Check your connection and press Send my intake again; your answers are still here.';
+      summary.textContent = (err.message || 'Your intake couldn’t be sent just now. Check your connection and press Send my intake again; your answers are still here.')
+        + (data.pay_reference ? ' If you’ve already paid, there’s no need to pay again.' : '');
     });
   });
-  function thank(data, live, when, code) {
-    // with a price and a QR picture set (js/pay-settings.js), the thank-you leads on to the booking's payment page
-    const price = code && window.NYALA_PAY ? window.NYALA_PAY.priceOf(data.reading, data.tarot_format) : '';
-    if (price) {
-      document.getElementById('thanks-price').textContent = price;
-      document.getElementById('thanks-pay-link').href = `pay.html#${window.NYALA_PAY.showCode(code)}`;
-      document.getElementById('thanks-pay').hidden = false; document.getElementById('thanks-home').hidden = true;
-    }
+  function thank(data, live, when) {
     document.getElementById('thanks-name').textContent = data.name;
     document.getElementById('thanks-reading').textContent = data.reading;
-    document.getElementById('thanks-next').textContent = live
+    document.getElementById('thanks-next').textContent = (data.pay_reference ? 'We’ll check your payment first. ' : '') + (live
       ? `Your reader will read it before your session and email you to confirm a time for your video call${when ? ` on your preferred date, ${when}` : ''}.`
-      : `Your reader will read it and email you to confirm when your PDF and audio recording will be ready${when ? `, with your preferred date, ${when}, in mind` : ''}.`;
+      : `Your reader will read it and email you to confirm when your PDF and audio recording will be ready${when ? `, with your preferred date, ${when}, in mind` : ''}.`);
     form.hidden = true;
     progress.classList.add('is-complete');
     progressNow.textContent = 'Intake sent';
@@ -348,11 +396,14 @@
     sheet.scrollIntoView({ block: 'start' });
   }
 
-  // ----- preselect from the home page's plate
+  // ----- pick up where this tab left off, and preselect from the home page's plate
+  const draft = readDraft(), resume = Boolean(draft) && draft.from === location.search;
+  if (draft) fillFrom(draft);
   let pre = new URLSearchParams(location.search).get('reading');
-  if (pre === 'session') { pre = 'tarot'; form.querySelector('[name=tarot_format][value=session]').checked = true; }
-  const preInput = pre && form.querySelector(`[name=reading][value="${CSS.escape(pre)}"]`);
+  if (pre === 'session') { pre = 'tarot'; if (!resume) form.querySelector('[name=tarot_format][value=session]').checked = true; }
+  const preInput = !resume && pre && form.querySelector(`[name=reading][value="${CSS.escape(pre)}"]`);
   if (preInput) preInput.checked = true;
   apply();
-  show(0, { focus: false });
+  show(resume ? sequence().findIndex(s => s.dataset.step === draft.step) : 0, { focus: false });
+  if (at) progress.scrollIntoView({ block: 'start' });
 })();

@@ -173,6 +173,15 @@ test('payment: the same form sent twice gives the same code, and a message has n
   assert.ok(first.code); assert.equal(second.code, first.code); assert.equal((await one(`select count(*)::int as n from public.nyala_intakes where name = 'Twice Sent'`)).n, 1)
   assert.deepEqual(await site({ form: 'contact', fields: { name: 'M', email: 'client@example.com', message: 'hi' } }), { status: 200, ok: true })
 })
+test('payment: a reference number sent with the form is a payment to check; without one the booking is unpaid; a wrong one is sent back', async () => {
+  const { session } = await join('first@example.com', 'Firsty'), paid = await book('Paid First', 'Birth Chart Reading', { pay_reference: 'gc 7788-9900' }), not = await book('Not Yet')
+  const a = await row(paid), b = await row(not)
+  assert.deepEqual([a.pay_state, a.pay_reference, Boolean(a.pay_sent_at), a.answers.pay_reference], ['sent', 'GC77889900', true, undefined])
+  assert.deepEqual([b.pay_state, b.pay_reference, b.pay_sent_at], ['unpaid', null, null])
+  assert.ok((await ask({ action: 'list', status: 'payments' }, { session })).items.some((i: any) => i.id === a.id))
+  assert.equal((await site({ form: 'intake', fields: { name: 'Wrong Number', email: 'client@example.com', reading: 'Birth Chart Reading', pay_reference: '<b>' } })).status, 400)
+  assert.equal((await one(`select count(*)::int as n from public.nyala_intakes where name = 'Wrong Number'`)).n, 0)
+})
 test('payment: codes don’t repeat', async () => {
   assert.equal((await one('select count(distinct public.nyala_pay_code())::int as n from generate_series(1, 20000)')).n, 20000)
 })

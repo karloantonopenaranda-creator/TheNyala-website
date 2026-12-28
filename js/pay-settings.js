@@ -1,5 +1,6 @@
-// Paying by QR (2026-12-28): everything the payment page (pay.html), the booking's thank-you and the admin page need to know
-// about payment. While there is no QR picture here, or a reading has no price, no payment step is shown for it.
+// Paying by QR (2026-12-28): the prices and QR pictures shown at the last step of the booking form, on the payment page
+// (pay.html) and on the admin page. While there is no QR picture here, or a reading has no price, that step says payment
+// opens soon and the form can be sent without paying; once both are here, the form asks for the receipt's number first.
 // This file is public, like the rest of the site: put only what a client needs in order to pay.
 // - prices: exactly as clients should read them, with the currency, like '₱1,500'. Changing one changes it at once on the
 //   payment page of every booking, including those already sent.
@@ -15,9 +16,3 @@ window.NYALA_PAY = {
   methods: [
   ],
 };
-// the price of a booking, or '' when it can't be paid for here yet
-window.NYALA_PAY.priceOf = function (reading, format) {
-  const price = this.prices[reading], kind = typeof price === 'object' && Object.keys(price).find(k => String(format || '').startsWith(k));
-  return this.methods.length ? (typeof price === 'string' ? price : kind ? price[kind] : '') : '';
-};
-window.NYALA_PAY.showCode = code => `${code.slice(0, 4)}-${code.slice(4)}`;

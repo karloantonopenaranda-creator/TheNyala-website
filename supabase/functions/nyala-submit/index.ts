@@ -89,12 +89,17 @@ Deno.serve(async (req) => {
     if (!row.reading) return no(400, 'Choose a reading.')
     const answers: Record<string, string> = {}
     for (const [k, v] of Object.entries(fields)) {
-      if (['name', 'email', 'reading', 'company'].includes(k) || !/^[a-z][a-z0-9_]{0,39}$/.test(k)) continue
+      if (['name', 'email', 'reading', 'company', 'pay_reference'].includes(k) || !/^[a-z][a-z0-9_]{0,39}$/.test(k)) continue
       const value = text(v, 4000)
       if (value) answers[k] = value
       if (Object.keys(answers).length >= 40) break
     }
     row.answers = answers
+    const paid = text(fields.pay_reference, 100) // paid before sending: the assistant checks it on the admin page
+    if (paid) {
+      row.pay_reference = receiptNumber(paid)
+      if (!row.pay_reference) return no(400, BAD_REFERENCE)
+    }
   } else {
     row.message = text(fields.message, 5000)
     if (!row.message) return no(400, 'Write a message.')
@@ -114,11 +119,15 @@ Deno.serve(async (req) => {
 
 interface Saved { result: 'saved' | 'duplicate' | 'refused' | 'busy'; id: number; status?: string; reason?: string; alert?: boolean; code?: string | null }
 
+const BAD_REFERENCE = 'Type the reference number from your receipt. It has only letters and numbers.'
+/** A receipt's reference number as it is kept, in capitals without spaces or dashes; null when it can't be one. */
+const receiptNumber = (v: unknown): string | null => /^[A-Z0-9]{4,40}$/.exec(String(v).toUpperCase().replace(/[\s-]/g, ''))?.[0] ?? null
+
 /** The payment page. It needs no pass: a code only ever shows its reading and whether that is paid, and changes only that booking. */
 async function payment(body: Record<string, unknown>, no: (status: number, error: string, reason?: string) => Response, yes: (body: unknown) => Response) {
   const code = String(body.code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
-  const given = body.reference === undefined ? null : String(body.reference).toUpperCase().replace(/[\s-]/g, '')
-  if (given !== null && !/^[A-Z0-9]{4,40}$/.test(given)) return no(400, 'Type the reference number from your receipt. It has only letters and numbers.')
+  const given = body.reference === undefined ? null : receiptNumber(body.reference)
+  if (body.reference !== undefined && !given) return no(400, BAD_REFERENCE)
   const NO_BOOKING = 'This payment link doesn’t match a booking. Open the link again from where you got it.'
   if (!/^[2-9A-HJ-NP-Z]{8}$/.test(code)) return no(404, NO_BOOKING)
   const said = await rpc<{ found: boolean; reading: string; format: string | null; state: string; first: boolean }>('nyala_pay', { p_code: code, p_reference: given })
@@ -170,7 +179,7 @@ function note(reason: string) {
 
 async function notify(form: 'intake' | 'contact', row: Record<string, unknown>, id: number) {
   const lines = form === 'intake'
-    ? [`Reading: ${row.reading}`, `Name: ${row.name}`, `Email: ${row.email}`, '',
+    ? [`Reading: ${row.reading}`, `Name: ${row.name}`, `Email: ${row.email}`, ...(row.pay_reference ? [`Payment to check: ${row.pay_reference}`] : []), '',
       ...Object.entries(row.answers as Record<string, string>).map(([k, v]) => `${label(k)}: ${v}`)]
     : [`Name: ${row.name}`, `Email: ${row.email}`, '', String(row.message)]
   const s = row.source as Source

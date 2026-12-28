@@ -49,6 +49,3 @@
 
 /* The forms' bot trap: out of sight and out of reach (no focus, no screen reader); see nyala-submit */
 .trap { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-
-/* the booking's thank-you: the way to payment takes the place of the way home (2026-12-28) */
-#thanks-pay[hidden], #thanks-home[hidden] { display: none; }

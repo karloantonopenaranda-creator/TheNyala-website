@@ -92,10 +92,11 @@ test('every field name on the booking page is kept, with its answer', async () =
   const names = new Set([...form.matchAll(/(?:data-)?name="([^"]+)"/g)].map((m) => m[1]).filter((n) => n !== 'company'))
   assert.ok(names.has('question_1') && names.has('chart_areas') && names.has('preferred_date'))
   answer = () => ({ result: 'saved', id: 5, status: 'new' }); calls.length = 0
-  const fields = { ...Object.fromEntries([...names].map((n) => [n, `answer to ${n}`])), email: 'a@b.co' }
+  const fields = { ...Object.fromEntries([...names].map((n) => [n, `answer to ${n}`])), email: 'a@b.co', pay_reference: ' 5012 883-417 ' }
   assert.equal((await post({ form: 'intake', fields, pass: await agedPass() })).status, 200)
   const row = saves()[0].body.p_row
-  assert.deepEqual(Object.keys(row.answers).sort(), [...names].filter((n) => !['name', 'email', 'reading'].includes(n)).sort()); await settle()
+  assert.equal(row.pay_reference, '5012883417')
+  assert.deepEqual(Object.keys(row.answers).sort(), [...names].filter((n) => !['name', 'email', 'reading', 'pay_reference'].includes(n)).sort()); await settle()
 })
 test('Slack is told that something arrived, and never who or what', async () => {
   answer = () => ({ result: 'saved', id: 6, status: 'new' }); calls.length = 0

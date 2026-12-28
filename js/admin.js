@@ -199,9 +199,9 @@ function payPart(item) {
   const row = (k, v) => v ? el('div', {}, el('dt', {}, k), el('dd', {}, v)) : null;
   return el('section', { className: `pay-part is-${p.state}` },
     el('h3', {}, { unpaid: 'Not paid yet', sent: 'Payment to check', paid: 'Paid' }[p.state]),
-    p.state === 'sent' ? el('p', {}, 'Look for this payment in your own bank or e-wallet app. Mark it only once you see the money there: a number or a screenshot from the client isn’t proof.') : null,
+    p.state === 'sent' ? el('p', {}, 'Look for this payment in your own bank or e-wallet app, by its reference number or the client’s name. Mark it only once you see the money there: a number or a screenshot from the client isn’t proof.') : null,
     p.used_by && p.state !== 'paid' ? el('p', { className: 'pay-warning' }, `Careful: this reference number was also given for ${p.used_by}’s booking.`) : null,
-    el('dl', {}, row('Price', price), row('Reference number', p.reference), row('Booking code', PAY.showCode(p.code)), p.state === 'sent' ? row('Told us', long(p.sent_at)) : null,
+    el('dl', {}, row('Price', price), row('Reference number', p.reference), p.state === 'sent' ? row('Told us', long(p.sent_at)) : null,
       p.state === 'paid' ? row('Checked', `${long(p.paid_at)}, by ${p.paid_by}`) : null),
     el('div', { className: 'pay-acts' },
       ...{ unpaid: [act('paid', 'Mark as paid')], sent: [act('paid', 'Payment received', true), act('unpaid', 'I can’t find it')], paid: [act(p.reference ? 'sent' : 'unpaid', 'Undo')] }[p.state],

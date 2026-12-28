@@ -15,7 +15,6 @@
     $('pay-sample').hidden = false; draw();
   }
   const show = id => { for (const part of ['pay-wait', 'pay-do', 'pay-said']) $(part).hidden = part !== id; };
-  const make = (tag, props, ...inside) => { const n = Object.assign(document.createElement(tag), props); n.append(...inside); return n; };
 
   function say(title, words, { again = false, focus = false } = {}) {
     $('pay-said-title').textContent = title; $('pay-said-text').textContent = words; $('pay-again').hidden = !again;
@@ -32,23 +31,10 @@
     const { reading, format } = booking, price = PAY.priceOf(reading, format);
     if (!price) return say('Not ready to pay yet', `Your booking for a ${reading} is in. Your reader will email you the price and how to pay.`);
     $('pay-reading').textContent = format ? `${reading}, ${format.replace(/\s*\(.*\)$/, '').toLowerCase()}` : reading;
-    $('pay-price').textContent = price; $('pay-code').textContent = PAY.showCode(code);
-    $('pay-methods').replaceChildren(...PAY.methods.map((m, i) => {
-      const number = m.number ? make('span', { id: `pay-number-${i}` }, m.number) : null;
-      return make('figure', {}, make('img', { src: m.image, alt: `QR code to pay with ${m.name}`, width: 220, height: 220 }),
-        make('figcaption', {}, make('b', {}, m.name), ...(m.account ? [make('span', {}, m.account)] : []),
-          ...(number ? [make('span', { className: 'pay-number' }, number, ' ', copyButton(number.id, `the ${m.name} number`))] : [])));
-    }));
+    $('pay-price').textContent = price; PAY.draw($('pay-methods'), true);
     show('pay-do');
     if (focus) $('pay-form').elements.reference.focus();
   }
-  const copyButton = (id, what) => { const b = make('button', { type: 'button', className: 'pay-copy' }, 'Copy', make('span', { className: 'sr-only' }, ` ${what}`)); b.dataset.copy = id; return b; };
-  document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-copy]'); if (!b) return;
-    const was = [...b.childNodes];
-    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Couldn’t copy'; }
-    setTimeout(() => b.replaceChildren(...was), 2000);
-  });
   $('pay-again').addEventListener('click', () => pay(true));
 
   async function open() {
@@ -68,7 +54,7 @@
     if (button.getAttribute('aria-busy') === 'true') return;
     const wrong = message => { error.textContent = message; input.setAttribute('aria-invalid', 'true'); input.focus(); };
     error.textContent = ''; input.removeAttribute('aria-invalid');
-    if (!input.value.trim()) return wrong('Type the reference number from your receipt, so we can find your payment.');
+    const problem = PAY.wrongReference(input.value); if (problem) return wrong(problem);
     button.setAttribute('aria-busy', 'true'); button.textContent = 'Sending…';
     try { booking = await send(code, input.value); form.reset(); draw(true); } catch (err) {
       wrong(err.message || 'That couldn’t be sent just now. Check your connection and press the button again.');
