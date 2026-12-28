@@ -6,13 +6,19 @@
      nyala_messages tables and emails the reader. Each form goes with its name and where the visitor came from. No
      Supabase key is ever put in this site (see DESIGN.md, 2026-12-28). While it is empty the forms behave as they did
      before: the thank-you shows but nothing is sent.
+     Each form also carries a pass from the function (asked for when the visitor starts on a form): it is what stops
+     scripts from sending thousands of forms without ever opening the page.
    - metaPixelId: the Meta (Facebook and Instagram) Pixel ID, digits only.
    - googleTagId: the Google tag ID, like G-XXXXXXXXXX (Google Analytics 4, and Google Ads through it).
    The tags load only after the visitor accepts them in the consent bar (css/site.css), as the privacy policy says
    (privacy.html); the choice is kept in this browser, and the privacy page can reopen it. Events sent, when allowed:
    page view; view_offerings (the Offerings plate comes into view: Meta ViewContent); begin_booking (the booking page
    opens: Meta InitiateCheckout); booking_sent (the intake is delivered: Meta Lead, Google generate_lead); message_sent
-   (the contact form is delivered: Meta Contact, Google generate_lead). */
+   (the contact form is delivered: Meta Contact, Google generate_lead).
+   Attribution: where a visit came from is kept for that visit, and sent with the forms. Someone who clicks an ad today and
+   books next week is only recognised if they said yes in the consent bar: then their first and latest ad or link are
+   remembered in this browser for 90 days. The bar is shown when a tag is set up, or when the visit came from an ad or a
+   tagged link. The booking is credited to the latest ad or tagged link, not to the direct visit that followed it. */
 (() => {
   'use strict';
   const SETTINGS = {
@@ -30,34 +36,95 @@
     return null;
   };
 
-  // ----- where the visitor came from: the first ad or link of this visit, sent with each form so the reader can see it
-  const SOURCE_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid'];
+  // ----- where the visitor came from
+  const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
+  const CLICKS = ['fbclid', 'gclid', 'gbraid', 'wbraid', 'msclkid', 'ttclid']; // the ad platforms' own click ids
+  const CHOICE = 'nyala-consent', VISIT = 'nyala-source', MEMORY = 'nyala-journey', REMEMBER = 90 * 864e5;
   const query = new URLSearchParams(location.search);
-  if (SOURCE_KEYS.some(k => query.has(k)) || !store('sessionStorage', 'nyala-source')) {
-    const source = { landing_page: location.pathname + location.search, referrer: document.referrer || 'direct' };
-    SOURCE_KEYS.forEach(k => { if (query.has(k)) source[k] = query.get(k).slice(0, 200); });
-    store('sessionStorage', 'nyala-source', JSON.stringify(source));
+  const parsed = (kind, key) => { try { return JSON.parse(store(kind, key)) || null; } catch { return null; } };
+  const agreed = () => store('localStorage', CHOICE) === 'granted';
+  const tagged = touch => Boolean(touch && [...UTM, ...CLICKS].some(k => touch[k]));
+  const elsewhere = () => { try { return document.referrer && new URL(document.referrer).origin !== location.origin; } catch { return false; } };
+
+  // this visit: how it began. A new ad or tagged link replaces it; so does arriving from another site when all we had was
+  // a direct visit. Moving between our own pages changes nothing.
+  let visit = parsed('sessionStorage', VISIT), newVisit = false;
+  if (!visit || [...UTM, ...CLICKS].some(k => query.has(k)) || (elsewhere() && !tagged(visit) && visit.referrer === 'direct')) {
+    newVisit = !visit;
+    visit = { landing_page: location.pathname, referrer: elsewhere() ? document.referrer.slice(0, 300) : 'direct', at: new Date().toISOString() };
+    UTM.forEach(k => { if (query.get(k)) visit[k] = query.get(k).slice(0, 300); });
+    CLICKS.forEach(k => { if (query.get(k)) visit[k] = query.get(k).slice(0, 1000); }); // kept whole: a cut id matches nothing
+    store('sessionStorage', VISIT, JSON.stringify(visit));
   }
-  const source = () => { try { return JSON.parse(store('sessionStorage', 'nyala-source') || '{}'); } catch { return {}; } };
+
+  // earlier visits, with consent: the first touch, the latest ad or link, and how many visits
+  const found = touch => tagged(touch) || (touch && touch.referrer !== 'direct');
+  const memory = () => {
+    const m = agreed() ? parsed('localStorage', MEMORY) : null;
+    return m && m.first && Date.now() - m.seen < REMEMBER ? m : null;
+  };
+  function remember(counts) {
+    if (!agreed()) return;
+    const m = memory() || { first: visit, visits: 0 };
+    if (counts || !m.visits) m.visits += 1;
+    if (found(visit) && (tagged(visit) || !tagged(m.last))) m.last = visit;
+    m.seen = Date.now();
+    store('localStorage', MEMORY, JSON.stringify(m));
+  }
+  const forget = () => store('localStorage', MEMORY, null);
+  remember(newVisit);
+
+  // what goes with a form: the touch that gets the credit, and the first one if it was another
+  function source() {
+    const m = memory(), earlier = Boolean(m && m.last && !tagged(visit) && (tagged(m.last) || !found(visit)) && m.last.at !== visit.at);
+    const out = { ...(earlier ? m.last : visit), credited_from: earlier ? 'earlier visit' : 'this visit' };
+    if (m) { out.visits = m.visits; if (m.first.at !== out.at) out.first = m.first; }
+    return out;
+  }
 
   // ----- the forms' delivery
-  // A refusal the visitor can act on (too many forms, a field the function didn't accept) carries the function's own
-  // words in error.message; anything else (no connection, the service down) has none, and the forms say so plainly.
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const ask = (options = {}) => fetch(SETTINGS.formEndpoint, { ...options, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+
+  // The form's pass: good from 3 seconds to 2 hours after it is given, for one form. Asked for when the visitor starts on
+  // the form, so nobody waits for it; a page left open too long gets a new one when it is sent.
+  let pass = null, asking = null;
+  function getPass() {
+    if (pass && Date.now() - pass.at < 100 * 60e3) return Promise.resolve(pass);
+    asking = asking || ask().then(async r => {
+      if (!r.ok) throw new Error('No pass');
+      pass = { value: (await r.json()).pass, at: Date.now() };
+      return pass;
+    }).finally(() => { asking = null; });
+    return asking;
+  }
+
+  // Sends a form, trying again by itself when the service is busy or the pass was refused. A second try with the same pass
+  // can't save the form twice. A refusal the visitor can act on carries the function's own words in error.message;
+  // anything else (no connection, the service down) has none, and the forms say so plainly.
   async function send(form, data) {
     if (!SETTINGS.formEndpoint) {
       console.warn('TheNyala: no form endpoint is set in js/site.js, so this was not sent.', data);
       return { sent: false };
     }
-    const response = await fetch(SETTINGS.formEndpoint, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, fields: data, source: source() }),
-    });
-    if (!response.ok) {
-      let said = '';
-      if (response.status === 400 || response.status === 429) { try { said = (await response.json()).error || ''; } catch { /* no words */ } }
-      const error = new Error(said); error.status = response.status; throw error;
+    for (let tries = 1; ; tries++) {
+      let response = null, said = {};
+      try {
+        const mine = await getPass();
+        await pause(Math.max(0, 3300 - (Date.now() - mine.at)));
+        response = await ask({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, pass: mine.value, fields: data, source: source() }) });
+      } catch { /* no connection: try again below */ }
+      if (response && response.ok) { pass = null; return { sent: true }; }
+      if (response) { try { said = await response.json(); } catch { /* no words */ } }
+      if (said.code === 'pass') pass = null;
+      const passing = !response || response.status >= 500 || said.code === 'pass';
+      if (!passing || tries >= 3) throw new Error(response && response.status < 500 ? said.error || '' : '');
+      await pause(800 * tries);
     }
-    return { sent: true };
   }
+  document.addEventListener('focusin', e => { // the visitor has started on a form
+    if (SETTINGS.formEndpoint && e.target.closest('#intake, #contact')) getPass().catch(() => {});
+  });
 
   // ----- the ad and analytics tags, with consent
   const wantsTags = Boolean(SETTINGS.metaPixelId || SETTINGS.googleTagId);
@@ -95,10 +162,10 @@
     if (window.gtag) window.gtag('event', googleName, googleData);
   }
 
-  // the consent bar: shown until the visitor chooses, when a tag is set up
-  const CHOICE = 'nyala-consent';
+  // the consent bar: shown until the visitor chooses, when there is something to ask about: a tag is set up, or this visit
+  // came from an ad or a tagged link worth remembering
   function bar() {
-    if (!wantsTags || document.querySelector('.consent')) return;
+    if (document.querySelector('.consent')) return;
     const privacy = new URL('privacy.html', document.baseURI).href;
     const el = document.createElement('section');
     el.className = 'consent'; el.setAttribute('aria-label', 'Cookie choice');
@@ -110,17 +177,16 @@
       if (!choice) return;
       store('localStorage', CHOICE, choice);
       el.remove();
-      if (choice === 'granted') { load(); document.dispatchEvent(new Event('nyala-consent')); }
+      if (choice === 'granted') { remember(false); load(); document.dispatchEvent(new Event('nyala-consent')); }
+      else { forget(); if (loaded) location.reload(); } // a tag already on the page only goes with the page
     });
     document.body.append(el);
   }
   function choose() { store('localStorage', CHOICE, null); bar(); } // the privacy page's "Change your cookie choice"
 
-  if (wantsTags) {
-    if (store('localStorage', CHOICE) === 'granted') load();
-    else if (store('localStorage', CHOICE) !== 'denied') {
-      if (document.body) bar(); else document.addEventListener('DOMContentLoaded', bar);
-    }
+  if (agreed()) load();
+  else if (store('localStorage', CHOICE) !== 'denied' && (wantsTags || tagged(visit))) {
+    if (document.body) bar(); else document.addEventListener('DOMContentLoaded', bar);
   }
 
   // the page events this file can see for itself
