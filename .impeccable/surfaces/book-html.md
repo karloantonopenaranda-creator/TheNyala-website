@@ -24,3 +24,5 @@ FORM: Stepper, position 2 of my ordered list; seed:3ed7b6fa000bfff1. Signature m
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 Selected button (29 November 2026): Fine flourish, option 3. The original frame is tinted matte rust over the page background, with centered Anaktoria text and no star, highlight, or shadow. The home, reading, contact, intake and return actions share this style. The fill is transparent in every interaction state; the dark footer uses cream ink for its border and text.
+
+Inside of the frame (28 December 2026): the user kept the ornamental border and asked for the UI inside it to be redone. Title in the top arch, Back and Continue in the bottom arch, larger labels and fields, an even topic grid, ten numbered buttons instead of the birth-time slider. Rules in `css/intake-form.css`; the frame itself stays in `css/intake-frame.css`.

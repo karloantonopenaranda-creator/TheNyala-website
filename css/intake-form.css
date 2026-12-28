@@ -1,0 +1,113 @@
+/* The booking form inside its border (28 December 2026, user: "keep the border frame just edit the UI inside the border").
+   The border, its size, the heading and the progress line are as before. Inside it: each step's title stands in the arch at
+   the top and Back and Continue in the arch at the bottom, which were empty; larger type, darker field outlines, even topic
+   buttons, and the birth time's certainty as numbers to tap. Loads after style.css, intake-frame.css and pay.css. */
+.page-booking .sheet--ornamental { --gap: 24px; --edge-line: #97765f; --soft: #664b3d; --fill: rgba(255, 253, 247, .86); --chosen: #efe0c8; padding-top: calc(var(--band) * .42); padding-bottom: calc(var(--band) * .5); }
+.page-booking .intake:not([hidden]) { display: flex; flex-direction: column; }
+.page-booking .step { gap: var(--gap); }
+.page-booking .step-group { gap: var(--gap); }
+
+/* the arch at the top: the title, and its line when it has one. The fields start below the border's curls */
+.page-booking .step-title { display: grid; place-content: center; min-height: calc(var(--band) * .6 - var(--gap)); font-size: 36px; text-align: center; }
+.page-booking .step-lead { justify-self: center; max-width: 372px; margin-top: -14px; font-size: 15.5px; text-align: center; color: var(--soft); }
+.page-booking .step-title:has(+ .step-lead) { min-height: calc(var(--band) * .32); }
+
+/* the arch at the bottom: Back and Continue, then one line of reassurance */
+.page-booking .form-summary { order: 1; margin-top: 20px; font-size: 16px; text-align: center; }
+.page-booking .step-nav { order: 2; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-top: 44px; padding-top: 0; border-top: 0; }
+.page-booking .form-privacy { order: 3; align-self: center; max-width: 292px; margin-top: 10px; font-family: var(--hero-face); font-size: 15px; text-align: center; text-wrap: balance; color: var(--soft); }
+.page-booking .step-nav:has(.step-nav-note:not([hidden])) ~ .form-privacy { display: none; } /* the first step asks nothing private and has its own note */
+.page-booking :is(.step-next, .step-send) { margin-left: 0; }
+.page-booking .step-nav-note { order: 1; flex: 0 1 100%; max-width: 340px; font-size: 15px; text-align: center; text-wrap: balance; color: var(--soft); }
+.page-booking .step-back { font-family: var(--hero-face); font-size: 17px; }
+
+/* fields */
+.page-booking .row { gap: var(--gap) 18px; }
+.page-booking .field { gap: 8px; }
+.page-booking .field-label { font-size: 16px; line-height: 1.4; color: var(--night); }
+.page-booking .field-label em { font-size: 15px; color: var(--soft); }
+.page-booking :is(.hint, .range-ends) { font-size: 15px; color: var(--soft); text-wrap: pretty; }
+.page-booking .field-error { font-size: 15px; line-height: 1.45; }
+.page-booking .intake input:not([type=radio]), .page-booking .intake textarea { min-height: 52px; padding: 12px 15px; font-size: 17px; background: var(--fill); border-color: var(--edge-line); accent-color: var(--card-ink); }
+.page-booking .intake textarea { min-height: 104px; line-height: 1.5; field-sizing: content; max-height: 60vh; }
+.page-booking .intake textarea[rows="2"] { min-height: 78px; }
+.page-booking .intake :is(input, textarea):focus { border-color: var(--card-ink); }
+
+.page-booking .pick span { grid-template-columns: 92px minmax(0, 1fr) 22px; min-height: 74px; padding: 9px 18px 10px 16px; background: var(--fill); border-color: var(--edge-line); }
+.page-booking .pick img { height: 50px; }
+.page-booking .pick b { font-size: 23px; }
+.page-booking .pick small { font-size: 15.5px; color: var(--soft); }
+.page-booking .pick span::after { width: 22px; height: 22px; border-color: var(--edge-line); }
+.page-booking .pick input:checked + span { background: var(--chosen); border-color: var(--card-ink); }
+.page-booking .pick input:checked + span::after { border-color: var(--card-ink); background: radial-gradient(circle, var(--card-ink) 0 5px, transparent 5.5px); }
+.page-booking :is(.seg, .sure) { border: 1px solid var(--edge-line); }
+.page-booking .seg span { min-height: 52px; font-size: 16px; background: var(--fill); }
+.page-booking .seg label + label span { border-color: rgba(151, 118, 95, .5); }
+
+.sure { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); border-radius: 3px; overflow: hidden; }
+.sure label { position: relative; cursor: pointer; }
+.sure input { position: absolute; opacity: 0; pointer-events: none; }
+.sure span { display: grid; place-items: center; min-height: 48px; font-size: 17px; font-variant-numeric: lining-nums tabular-nums; color: #3c2118; background: var(--fill); transition: background .2s, color .2s; }
+.sure label + label span { border-left: 1px solid rgba(151, 118, 95, .5); }
+.page-booking :is(.seg, .sure) label:hover span { background: var(--chosen); }
+.page-booking :is(.seg, .sure) input:checked + span { background: var(--card-ink); color: #fffaf0; }
+.sure input:focus-visible + span { outline: 2px solid var(--card-ink); outline-offset: -5px; }
+.sure input:checked:focus-visible + span { outline-color: #fffaf0; }
+
+.page-booking .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.page-booking .chips button { position: relative; min-height: 48px; padding: 8px 38px 8px 14px; font-size: 16px; line-height: 1.3; text-align: left; background: var(--fill); border-color: var(--edge-line); }
+.page-booking .chips button[aria-pressed="true"] { background: var(--chosen); border-color: var(--card-ink); box-shadow: inset 0 0 0 1px var(--card-ink); color: var(--night); }
+.page-booking .chips button[data-rank]::before { position: absolute; top: 50%; right: 10px; translate: 0 -50%; width: 23px; height: 23px; border-radius: 50%; font-size: 13.5px; }
+.page-booking .chips.is-invalid button { border-color: #9c251c; }
+.page-booking .qnum { width: 30px; height: 30px; font-size: 15px; border-color: var(--edge-line); }
+
+/* the date */
+.page-booking .datepick { grid-template-columns: minmax(0, 1fr) 136px; padding: 16px; background: var(--fill); border-color: var(--edge-line); }
+.page-booking .datepick.is-invalid { border-color: #9c251c; }
+.page-booking .datepick-month { font-size: 18px; }
+.page-booking .datepick-nav { width: 44px; height: 44px; border-color: var(--edge-line); }
+.page-booking .datepick-week { font-size: 15px; color: var(--soft); }
+.page-booking .datepick-days button { font-size: 16px; }
+.page-booking .datepick-days button:disabled { color: #766a60; }
+.page-booking .datepick-summary { margin-left: 16px; padding-left: 16px; }
+.page-booking :is(.datepick-dayname, .datepick-empty b) { font-size: 16px; }
+.page-booking :is(.datepick-monthname, .datepick-empty) { font-size: 15px; color: var(--soft); }
+
+/* checking the answers, and paying */
+.page-booking .check-list { gap: 18px; }
+.page-booking .check-group { padding-top: 16px; }
+.page-booking .check-group:first-child { padding-top: 0; border-top: 0; }
+.page-booking .check-group h3 { font-size: 23px; }
+.page-booking .check-change { min-height: 44px; font-size: 16px; }
+.page-booking .check-group dl { gap: 10px; }
+.page-booking .check-group dt { font-size: 15px; color: var(--soft); }
+.page-booking .check-group dd { font-size: 16.5px; }
+.page-booking .check-empty { color: #766a60; }
+.page-booking .pay-sum dt, .page-booking .pay-soon { font-size: 16px; color: var(--soft); }
+.page-booking .pay-soon { width: 100%; border-color: var(--edge-line); }
+.page-booking :is(.pay-how, .pay-phone) { font-size: 16.5px; }
+
+.page-booking .intake-thanks:not([hidden]) { justify-items: center; padding-top: calc(var(--band) * .16); text-align: center; }
+.page-booking .intake-thanks p { font-size: 17px; }
+
+@media (max-width: 640px) {
+  .page-booking .sheet--ornamental { --gap: 22px; padding-top: calc(var(--band) * .52); padding-inline: max(38px, 11.6cqi); padding-bottom: calc(var(--band) * .64); }
+  .page-booking .step-title, .page-booking .step-title:has(+ .step-lead) { min-height: calc(var(--band) * .53 - var(--gap)); padding-top: 14px; font-size: clamp(19px, 6.6cqi, 29px); }
+  .page-booking .intake-thanks:not([hidden]) { padding-top: 0; padding-bottom: calc(var(--band) * .4); }
+  .page-booking .intake-thanks h2 { display: grid; place-content: center; min-height: calc(var(--band) * .54 - 14px); padding-top: 12px; font-size: clamp(28px, 9.6cqi, 36px); }
+  .page-booking .intake-thanks .hero-cta { max-width: 100%; padding-inline: clamp(26px, 10cqi, 44px); font-size: clamp(16px, 5.4cqi, 19px); }
+  .page-booking .step-lead { margin-top: 0; }
+  .page-booking .step-nav { gap: 8px 14px; margin-top: 32px; }
+  .page-booking :is(.form-privacy, .step-nav-note) { max-width: 54cqi; font-size: 14.5px; line-height: 1.4; }
+  .page-booking .pick span { grid-template-columns: 62px minmax(0, 1fr) 20px; column-gap: 12px; padding: 10px 12px; }
+  .page-booking .pick b { font-size: 20px; } .page-booking .pick small { margin-top: 2px; font-size: 15px; }
+  .page-booking .pick span::after { width: 20px; height: 20px; }
+  .page-booking .chips { gap: 8px; }
+  .page-booking .chips button { min-height: 56px; padding: 7px 26px 7px 10px; font-size: 15px; }
+  .page-booking .chips button[data-rank]::before { top: 6px; right: 6px; translate: none; width: 20px; height: 20px; font-size: 13px; }
+  .page-booking .sure span { font-size: 16px; }
+  .page-booking .datepick { grid-template-columns: minmax(0, 1fr); padding: 10px 8px; }
+  .page-booking .datepick-summary { margin: 12px 0 0; padding: 12px 0 0; }
+  .page-booking .pay-methods:has(.pay-soon) { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .page-booking .pay-soon { padding: 10px; font-size: 15px; }
+}

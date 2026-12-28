@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="stylesheet" href="css/intake-frame.css?v=20261204-loop2">
 <link rel="stylesheet" href="css/pay.css?v=20261228-payfirst">
+<link rel="stylesheet" href="css/intake-form.css?v=20261228-inside">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
 <!-- GSAP 3.15.1 and Lenis 1.3.27 are local. Motion watches booking.js without changing its validation or steps. -->
@@ -133,12 +134,12 @@
           <label class="field"><span class="field-label">Exact birth time</span><input type="time" name="birth_time" required></label>
         </div>
         <label class="field"><span class="field-label">Birthplace</span><input name="birthplace" placeholder="City, region, country" required></label>
-        <label class="field">
-          <span class="field-label">How sure are you of your birth time? <output id="conf-out" for="conf">5</output> out of 10</span>
-          <input type="range" id="conf" name="birth_time_confidence" min="1" max="10" value="5">
-          <span class="range-ends" aria-hidden="true"><span>A rough guess</span><span>From my birth certificate</span></span>
-          <small class="hint">Not sure of your time? Give your best guess above and set this low.</small>
-        </label>
+        <div class="field">
+          <span class="field-label" id="sure-label">How sure are you of your birth time?</span>
+          <div class="sure" role="radiogroup" aria-labelledby="sure-label" aria-describedby="sure-ends sure-hint"><label><input type="radio" name="birth_time_confidence" value="1"><span>1</span></label><label><input type="radio" name="birth_time_confidence" value="2"><span>2</span></label><label><input type="radio" name="birth_time_confidence" value="3"><span>3</span></label><label><input type="radio" name="birth_time_confidence" value="4"><span>4</span></label><label><input type="radio" name="birth_time_confidence" value="5" checked><span>5</span></label><label><input type="radio" name="birth_time_confidence" value="6"><span>6</span></label><label><input type="radio" name="birth_time_confidence" value="7"><span>7</span></label><label><input type="radio" name="birth_time_confidence" value="8"><span>8</span></label><label><input type="radio" name="birth_time_confidence" value="9"><span>9</span></label><label><input type="radio" name="birth_time_confidence" value="10"><span>10</span></label></div>
+          <span class="range-ends" id="sure-ends"><span><span class="sr-only">1: </span>A rough guess</span><span><span class="sr-only">10: </span>From my birth certificate</span></span>
+          <small class="hint" id="sure-hint">Not sure of your time? Give your best guess above and choose a low number.</small>
+        </div>
         <label class="field"><span class="field-label">Main reason for booking</span><textarea name="reason" rows="3" required></textarea></label>
         <div class="field">
           <span class="field-label" id="chart-areas-label">Main areas you want to explore</span>
@@ -259,6 +260,6 @@
 
 <script src="js/pay-settings.js?v=20261228-payfirst"></script>
 <script src="js/pay-methods.js?v=20261228-payfirst"></script>
-<script src="js/booking.js?v=20261228-payfirst"></script>
+<script src="js/booking.js?v=20261228-inside"></script>
 </body>
 </html>

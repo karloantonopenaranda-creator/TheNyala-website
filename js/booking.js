@@ -30,7 +30,7 @@
     name: 'Please enter the name you would like your reader to use.',
     email: ['Please enter your email address so your reader can confirm the details with you.', 'That email address looks incomplete. Check it has an @ and a domain, like name@example.com.'],
     dob: ['Please enter your date of birth.', 'Your date of birth can\'t be in the future. Please check the year.'],
-    birth_time: 'Please enter your birth time. If you\'re not sure, give your best guess and set the confidence low.',
+    birth_time: 'Please enter your birth time. If you\'re not sure, give your best guess and choose a low number below.',
     birthplace: 'Please enter where you were born: city, region and country.',
     reason: 'Please share your main reason for booking, even in a sentence.',
     situation: 'Please describe your current situation, even briefly.',
@@ -68,10 +68,6 @@
     revalidate();
   }
   form.querySelectorAll('[name=reading], [name=tarot_format]').forEach(r => r.addEventListener('change', () => { reached = Math.min(reached, at); apply(); }));
-
-  // ----- birth time confidence readout
-  const conf = document.getElementById('conf'), confOut = document.getElementById('conf-out');
-  conf.addEventListener('input', () => { confOut.textContent = conf.value; });
 
   // ----- latest allowed date of birth is today
   const today = new Date(), pad = n => String(n).padStart(2, '0');
@@ -260,8 +256,8 @@
   const labelOf = field => {
     const label = field.querySelector('.field-label');
     if (!label) return '';
-    const copy = label.cloneNode(true); copy.querySelectorAll('em, output').forEach(n => n.remove());
-    return copy.textContent.replace(/\s+out of 10$/, '').replace(/\s+/g, ' ').trim();
+    const copy = label.cloneNode(true); copy.querySelectorAll('em').forEach(n => n.remove());
+    return copy.textContent.replace(/\s+/g, ' ').trim();
   };
   function answersIn(step) {
     const rows = [];
@@ -269,8 +265,8 @@
       if (field.closest('[hidden]:not(.step)') || isOff(field)) return;
       const label = labelOf(field);
       let value = '';
-      const range = field.querySelector('input[type=range]'), chips = field.querySelector('.chips'), qlist = field.querySelector('.qlist'), date = field.querySelector('.datepick');
-      if (range) value = `${range.value} out of 10`;
+      const sure = field.querySelector('.sure :checked'), chips = field.querySelector('.chips'), qlist = field.querySelector('.qlist'), date = field.querySelector('.datepick');
+      if (sure) value = `${sure.value} out of 10`;
       else if (chips) value = chips.nextElementSibling.value;
       else if (qlist) value = [...qlist.querySelectorAll('input')].map((q, i) => q.value.trim() && `${i + 1}. ${q.value.trim()}`).filter(Boolean).join('\n');
       else if (date) value = date.querySelector('input').value ? LONG_DATE(date.querySelector('input').value) : '';
@@ -336,7 +332,6 @@
   }
   function fillFrom(draft) {
     kept().forEach((el, i) => { if (el.type === 'radio') el.checked = draft.fields[i]; else el.value = draft.fields[i]; });
-    conf.dispatchEvent(new Event('input'));
     draft.chips.forEach((order, g) => order.forEach(i => chipGroups[g].children[i]?.click()));
     draft.dates.forEach((date, p) => { // turn the calendar to the month, then choose the day, unless it has passed
       for (let month = 0; date && month < 8; month++) {
