@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     if (!row.reading) return no(400, 'Choose a reading.')
     const answers: Record<string, string> = {}
     for (const [k, v] of Object.entries(fields)) {
-      if (['name', 'email', 'reading', 'company'].includes(k) || !/^[a-z_]{1,40}$/.test(k)) continue
+      if (['name', 'email', 'reading', 'company'].includes(k) || !/^[a-z][a-z0-9_]{0,39}$/.test(k)) continue
       const value = text(v, 4000)
       if (value) answers[k] = value
       if (Object.keys(answers).length >= 40) break

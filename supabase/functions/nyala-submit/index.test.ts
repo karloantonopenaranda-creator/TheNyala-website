@@ -1,6 +1,7 @@
 // node --test supabase/functions/nyala-submit/index.test.ts : the whole function against a stand-in database
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
 type Handler = (r: Request) => Promise<Response>
 let handler: Handler, pending: Promise<unknown>[] = []
@@ -84,4 +85,15 @@ test('other sites, forged passes, the hidden field, huge and broken bodies are t
   assert.equal((await post('x'.repeat(300_000))).status, 400)
   assert.equal((await post('{nope')).status, 400)
   assert.equal(saves().length, 0); await settle()
+})
+test('every field name on the booking page is kept, with its answer', async () => {
+  const page = readFileSync(new URL('../../../book.html', import.meta.url), 'utf8')
+  const form = page.slice(page.indexOf('id="intake"'), page.indexOf('</form>'))
+  const names = new Set([...form.matchAll(/(?:data-)?name="([^"]+)"/g)].map((m) => m[1]).filter((n) => n !== 'company'))
+  assert.ok(names.has('question_1') && names.has('chart_areas') && names.has('preferred_date'))
+  answer = () => ({ result: 'saved', id: 5, status: 'new' }); calls.length = 0
+  const fields = { ...Object.fromEntries([...names].map((n) => [n, `answer to ${n}`])), email: 'a@b.co' }
+  assert.equal((await post({ form: 'intake', fields, pass: await agedPass() })).status, 200)
+  const row = saves()[0].body.p_row
+  assert.deepEqual(Object.keys(row.answers).sort(), [...names].filter((n) => !['name', 'email', 'reading'].includes(n)).sort()); await settle()
 })
