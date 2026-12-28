@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- TheNyala's private page for bookings and messages (2026-12-28). It holds no client details and no key: js/admin.js asks
+     the nyala-admin function for them after sign-in. No ad or analytics tag, and nothing from another site, may be added
+     here: the line below makes the browser refuse them. Not linked from the site and not in sitemap.xml. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://uajmxaptkmtwjrerfjcw.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bookings — TheNyala</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=20261228-publish">
+<link rel="stylesheet" href="css/admin.css?v=20261228-admin">
+<script type="module" src="js/admin.js?v=20261228-admin"></script>
+</head>
+<body class="page-admin">
+
+<header class="admin-top">
+  <p class="admin-mark">TheNyala</p>
+  <p class="admin-who" id="who" hidden><span id="who-name"></span> <button type="button" class="plain" id="logout">Sign out</button></p>
+</header>
+
+<main id="main">
+  <noscript><p class="gate">This page needs JavaScript.</p></noscript>
+
+  <form class="gate" id="login" novalidate hidden>
+    <h1 tabindex="-1">Sign in</h1>
+    <p class="gate-note" id="login-note" hidden></p>
+    <label>Email <input type="email" name="email" autocomplete="username" required></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+    <label>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-describedby="code-hint">
+      <small id="code-hint">From the authenticator app on your phone.</small></label>
+    <p class="problem" role="alert"></p>
+    <button type="submit" class="main-button">Sign in</button>
+    <p class="gate-foot">Lost your phone or forgot your password? Ask the site’s owner for a new setup link.</p>
+  </form>
+
+  <form class="gate" id="setup" novalidate hidden>
+    <h1 tabindex="-1">Set up your sign-in</h1>
+    <p>For <b id="setup-email"></b>. You’ll need your phone with you.</p>
+    <input type="email" name="email" autocomplete="username" hidden>
+    <ol>
+      <li>
+        <label>Choose a password <input type="password" name="password" autocomplete="new-password" required aria-describedby="pass-hint">
+          <small id="pass-hint">At least 12 characters. Three or four unrelated words work well.</small></label>
+        <label class="tick"><input type="checkbox" id="show-password"> Show password</label>
+      </li>
+      <li>
+        <h2>Add TheNyala to your phone</h2>
+        <p>Open an authenticator app, such as Google Authenticator or Microsoft Authenticator, choose to add an account, and scan this square.</p>
+        <div id="qr"></div>
+        <p class="small">Can’t scan it? Type this key into the app: <code id="key"></code></p>
+        <p class="small"><a id="otp-link">Already on your phone? Open it in your authenticator app</a></p>
+      </li>
+      <li>
+        <label>Type the 6-digit code the app shows <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+      </li>
+    </ol>
+    <p class="problem" role="alert"></p>
+    <button type="submit" class="main-button">Finish setup</button>
+  </form>
+
+  <section class="gate" id="oldlink" hidden>
+    <h1 tabindex="-1">This link no longer works</h1>
+    <p>A setup link works once, for three days. If you’ve already set up your sign-in, use it below. If not, ask the site’s owner for a new link.</p>
+    <button type="button" class="main-button" id="to-login">Go to sign in</button>
+  </section>
+
+  <section class="desk" id="desk" hidden>
+    <h1 class="sr-only" tabindex="-1">Bookings and messages</h1>
+    <nav class="tabs" id="tabs" aria-label="Show"></nav>
+    <p class="desk-problem" id="desk-problem" role="alert" hidden></p>
+    <div class="panes">
+      <div class="list" id="list">
+        <p class="list-about" id="list-about" hidden></p>
+        <ul id="items"></ul>
+        <p class="empty" id="empty" hidden></p>
+        <button type="button" class="plain more" id="more" hidden>Show older ones</button>
+      </div>
+      <article class="reader" id="reader" aria-live="polite"></article>
+    </div>
+  </section>
+</main>
+</body>
+</html>

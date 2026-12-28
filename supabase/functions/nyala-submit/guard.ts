@@ -101,3 +101,20 @@ export function channelOf(s: Touch): string {
   if (/(^|\.)(google|bing|duckduckgo|yahoo|ecosia|yandex|baidu|brave)\.[a-z.]+$/.test(host)) return 'Search'
   return host ? 'Other website' : 'Direct'
 }
+
+/** The body as an object, or null when it is too big or not JSON. Stops reading at max bytes. */
+export async function readBody(req: Request, max: number): Promise<Record<string, unknown> | null> {
+  if (Number(req.headers.get('content-length') ?? 0) > max || !req.body) return null
+  const decoder = new TextDecoder()
+  let size = 0, json = ''
+  try {
+    for await (const chunk of req.body) {
+      if ((size += chunk.length) > max) return null
+      json += decoder.decode(chunk, { stream: true })
+    }
+    const v = JSON.parse(json + decoder.decode())
+    return isObject(v) ? v : null
+  } catch {
+    return null
+  }
+}

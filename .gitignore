@@ -15,3 +15,6 @@ debug.log
 # Historical versions and browser-check output are local only.
 /_archive/
 /.impeccable/review/main/
+
+# Test tools installed on this computer only (npm i --no-save ...)
+/node_modules/
