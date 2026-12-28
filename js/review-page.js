@@ -32,6 +32,8 @@
   entry.className='ledger-entry';entry.setAttribute('aria-label','Review '+(index+1)+' of '+total);
   const sample=source.querySelector('.review-sample-note');
   if(sample){const note=sample.cloneNode(true);note.className='le-sample';entry.append(note);entry.classList.add('is-sample');}
+  // Sample text remains visible and labeled, but is excluded from Google snippets.
+  if(sample){page.setAttribute('data-nosnippet','');}
   entry.append(engraving(type));
   const quote=document.createElement('blockquote'),words=document.createElement('div');quote.className='le-text';words.className='review-words';
   for(const child of source.querySelector('blockquote')?.childNodes||[])words.append(child.cloneNode(true));

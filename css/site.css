@@ -1,0 +1,51 @@
+/* The pieces js/site.js adds for advertising (2026-12-11): the cookie consent bar, the forms' privacy line and sending
+   state, and the privacy policy page. Uses the tokens in css/style.css. */
+
+/* The consent bar: a slip of the collage paper at the foot of the window, shown only once a tag is set up and until the
+   visitor chooses. Two plain buttons of equal weight, so saying no is as easy as saying yes. */
+.consent {
+  position: fixed; z-index: 90; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0;
+  width: min(620px, calc(100% - 32px)); display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap;
+  padding: 16px 20px; background: var(--moon); border: 1px solid #b89d7e; border-radius: 3px;
+  box-shadow: 0 12px 30px rgba(42, 12, 7, .18); color: var(--night);
+  font-family: var(--second-face); font-variant-ligatures: no-contextual;
+}
+.consent p { flex: 1 1 280px; margin: 0; font-size: 15.5px; line-height: 1.45; }
+.consent a { color: var(--card-ink); text-decoration: underline; text-decoration-color: rgba(110, 31, 18, .4); text-underline-offset: 3px; }
+.consent-actions { display: flex; gap: 10px; flex: 0 0 auto; }
+.consent button {
+  min-height: 44px; padding: 0 16px; font: inherit; font-size: 15.5px; color: var(--card-ink); cursor: pointer;
+  background: transparent; border: 1px solid var(--card-ink); border-radius: 2px;
+}
+.consent button:hover { background: rgba(110, 31, 18, .06); }
+.consent .consent-yes { background: var(--card-ink); color: var(--moon); }
+.consent .consent-yes:hover { background: #5a170d; }
+.consent button:focus-visible { outline: 2px solid var(--night); outline-offset: 2px; }
+@media (max-width: 480px) { .consent-actions { width: 100%; } .consent button { flex: 1; } }
+
+/* The forms: a line on what happens to the answers, by the send button; and the button while a form is on its way */
+.form-privacy { margin: 14px 0 0; font-family: var(--second-face); font-size: 14px; line-height: 1.45; color: #71594b; }
+.form-privacy a { color: var(--card-ink); text-decoration: underline; text-decoration-color: rgba(110, 31, 18, .4); text-underline-offset: 3px; }
+.step-send[aria-busy="true"] { opacity: .65; cursor: progress; }
+
+/* The privacy policy page (privacy.html): the intake's top bar, then the policy as plain reading text on the paper */
+.policy { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; color: var(--night); }
+.policy h1 { font-family: var(--brand-face); font-weight: 400; font-synthesis: none; font-size: clamp(34px, 4vw, 52px); line-height: 1.08; margin: 12px 0 10px; }
+.policy-date { font-family: var(--second-face); font-size: 15px; color: var(--sepia); margin: 0 0 36px; }
+.policy h2 { font-family: var(--brand-face); font-weight: 400; font-synthesis: none; font-size: clamp(23px, 2.4vw, 28px); line-height: 1.2; margin: 40px 0 12px; }
+.policy p, .policy li { font-family: var(--second-face); font-variant-ligatures: no-contextual; font-size: 18px; line-height: 1.6; color: #3a2215; }
+.policy p { margin: 0 0 14px; }
+.policy ul { margin: 0 0 14px; padding-left: 22px; }
+.policy li { margin-bottom: 6px; }
+.policy a { color: var(--card-ink); text-decoration: underline; text-decoration-color: rgba(110, 31, 18, .4); text-underline-offset: 4px; }
+.policy .to-fill { background: #f3e2c4; padding: 0 4px; border-radius: 2px; } /* details the business still has to give */
+.policy-choice {
+  min-height: 44px; margin-top: 4px; padding: 0 18px; font-family: var(--second-face); font-size: 16px; color: var(--card-ink);
+  background: transparent; border: 1px solid var(--card-ink); border-radius: 2px; cursor: pointer;
+}
+.close-legal { margin: 18px 0 0; font-family: var(--second-face); font-size: 14px; }
+.close-legal a { color: rgba(240, 233, 222, .8); text-decoration: underline; text-decoration-color: rgba(240, 233, 222, .3); text-underline-offset: 3px; }
+.close-legal a:hover { color: var(--moon); }
+
+/* The forms' bot trap: out of sight and out of reach (no focus, no screen reader); see nyala-submit */
+.trap { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

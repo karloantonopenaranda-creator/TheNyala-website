@@ -202,7 +202,7 @@
       err.textContent = msg; pick.classList.toggle('is-invalid', !!msg);
       if (msg) { count++; first ??= pick.querySelector('.datepick-days [tabindex="0"]'); }
     });
-    summary.textContent = count ? `${count === 1 ? 'One detail is missing or needs' : `${count} details are missing or need`} a look. They're marked above.` : '';
+    summary.textContent = count ? `${count === 1 ? 'One detail is missing or needs' : `${count} details are missing or need`} a look. They’re marked above.` : '';
     if (moveFocus && first) first.focus();
     return !count;
   }
@@ -312,8 +312,21 @@
     const when = data.preferred_date ? LONG.format(fromIso(data.preferred_date)) : '';
     if (data.reading === 'tarot') data.tarot_format = FORMATS[data.tarot_format]; else delete data.tarot_format;
     data.reading = NAMES[data.reading];
-    // TODO before launch: send `data` to the reader (email or a form service such as Formspree or Netlify Forms)
-    console.log('Intake ready to send', data);
+    // sent to the reader through js/site.js (the form service set there); the thank-you shows only once it's delivered
+    const send = form.querySelector('.step-send');
+    if (send.getAttribute('aria-busy') === 'true') return;
+    send.setAttribute('aria-busy', 'true'); send.disabled = true;
+    const label = send.textContent; send.textContent = 'Sending…';
+    summary.textContent = '';
+    (window.NyalaSite ? window.NyalaSite.send('intake', data) : Promise.resolve({ sent: false })).then(result => {
+      if (result.sent) window.NyalaSite.track('booking_sent', { reading: data.reading });
+      thank(data, live, when);
+    }).catch(err => {
+      send.removeAttribute('aria-busy'); send.disabled = false; send.textContent = label;
+      summary.textContent = err.message || 'Your intake couldn’t be sent just now. Check your connection and press Send my intake again; your answers are still here.';
+    });
+  });
+  function thank(data, live, when) {
     document.getElementById('thanks-name').textContent = data.name;
     document.getElementById('thanks-reading').textContent = data.reading;
     document.getElementById('thanks-next').textContent = live
@@ -326,7 +339,7 @@
     const thanks = document.getElementById('thanks');
     thanks.hidden = false; thanks.focus({ preventScroll: true });
     sheet.scrollIntoView({ block: 'start' });
-  });
+  }
 
   // ----- preselect from the home page's plate
   let pre = new URLSearchParams(location.search).get('reading');

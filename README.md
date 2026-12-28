@@ -32,3 +32,7 @@ See [the consolidation notes](docs/local-consolidation.md) for file ownership, c
 Run `node tools/check-main-site.cjs --redirects` while the local server is running. It checks the main site across desktop, tablet and phone sizes, its motion preferences, review leaves, forms and old links. Evidence is saved in `.impeccable/review/main/`.
 
 Supporting historical files are retained in `_archive/local-consolidation-2026-12-01/`; duplicate `index.html` files were removed at the user?s request. The archive and mockups are excluded from Git. Historical mockup builders are retired. No public deployment is performed by local editing or checking.
+
+## Search readiness
+
+[SEO, AEO and GEO audit](docs/search-readiness.md) records the worldwide audience, local search-content improvements, current crawler evidence and remaining business/account work. The search changes are prepared locally and have not been published.
