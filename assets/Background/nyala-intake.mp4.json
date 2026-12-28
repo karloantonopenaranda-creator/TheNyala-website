@@ -1,0 +1,8 @@
+{
+  "source": "assets/The Nyala Loop Video 2.mp4",
+  "description": "User supplied 30-second loop, encoded without audio for the intake page. Original timing and artwork preserved.",
+  "desktop": "1920x1080 H.264, CRF22, faststart",
+  "mobile": "960x540 H.264, CRF23, faststart",
+  "poster": "Frame at 2 seconds, 1280x720",
+  "date": "2026-12-04"
+}

@@ -1,8 +1,8 @@
 // The contact form (contact.html): name, email and message, checked the same way as the intake (each message names
 // what's missing and how to put it right; errors show after the first try to send, then update as the visitor types).
 // The heading and confirmation use the shared Living Collage motion.
-// TODO before launch: send `data` to the reader (email or a form service such as Formspree or Netlify Forms), as the
-// intake will be; until then the thank-you shows but nothing is delivered.
+// Delivered through js/site.js (2026-12-11): the form service is set there, and the thank-you shows only once the
+// message is delivered (until a service is set, the thank-you shows but nothing is sent).
 (() => {
   const form = document.getElementById('contact');
   if (!form) return;
@@ -34,7 +34,7 @@
       el.setAttribute('aria-invalid', msg ? 'true' : 'false');
       if (msg) { el.setAttribute('aria-describedby', err.id); count++; first ??= el; } else el.removeAttribute('aria-describedby');
     });
-    summary.textContent = count ? `${count === 1 ? 'One detail is missing or needs' : `${count} details are missing or need`} a look. They're marked above.` : '';
+    summary.textContent = count ? `${count === 1 ? 'One detail is missing or needs' : `${count} details are missing or need`} a look. They’re marked above.` : '';
     if (moveFocus && first) first.focus();
     return !count;
   };
@@ -45,7 +45,21 @@
     tried = true;
     if (!validate(true)) return;
     const data = Object.fromEntries(new FormData(form));
-    console.log('Message ready to send', data); // TODO before launch: deliver it (see the note at the top)
+    // sent to the reader through js/site.js (the form service set there); the thank-you shows only once it's delivered
+    const send = form.querySelector('.step-send');
+    if (send.getAttribute('aria-busy') === 'true') return;
+    send.setAttribute('aria-busy', 'true'); send.disabled = true;
+    const label = send.textContent; send.textContent = 'Sending…';
+    summary.textContent = '';
+    (window.NyalaSite ? window.NyalaSite.send('contact', data) : Promise.resolve({ sent: false })).then(result => {
+      if (result.sent) window.NyalaSite.track('message_sent');
+      thank(data);
+    }).catch(err => {
+      send.removeAttribute('aria-busy'); send.disabled = false; send.textContent = label;
+      summary.textContent = err.message || 'Your message couldn’t be sent just now. Check your connection and press Send message again; what you wrote is still here.';
+    });
+  });
+  function thank(data) {
     document.getElementById('thanks-name').textContent = data.name.trim();
     document.getElementById('thanks-email').textContent = data.email.trim();
     form.hidden = true;
@@ -53,5 +67,5 @@
     thanks.hidden = false; thanks.focus({ preventScroll: true });
     window.NyalaMotion?.reveal?.(thanks);
     document.querySelector('.sheet').scrollIntoView({ block: 'start' });
-  });
+  }
 })();

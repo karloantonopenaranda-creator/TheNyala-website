@@ -16,12 +16,30 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/contact.html#webpage",
+  "url": "https://karloantonopenaranda-creator.github.io/TheNyala-website/contact.html",
+  "name": "Contact us ? TheNyala",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#website"
+  },
+  "about": {
+    "@id": "https://karloantonopenaranda-creator.github.io/TheNyala-website/#organization"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201-header">
+<link rel="stylesheet" href="css/style.css?v=20261228-publish">
+<link rel="stylesheet" href="css/site.css?v=20261228-supabase">
+<script src="js/site.js?v=20261228-supabase"></script>
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
@@ -31,7 +49,7 @@
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/motion.js?v=20261201-main" defer></script>
 <script src="js/living-collage.js?v=20261201-full-motion" defer></script>
-<script src="js/contact.js?v=20261128-living-collage" defer></script>
+<script src="js/contact.js?v=20261228-supabase" defer></script>
 <script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 </head>
 <body class="page-contact">
@@ -45,8 +63,7 @@
 </defs></svg>
 
 <!-- Contact: a short message form on the client's intake stationery, on the collage paper like the booking page
-     (it shares the intake's styles). Messages aren't sent anywhere yet: connect the form to email or a form service
-     before launch (see js/contact.js). -->
+     (it shares the intake's styles). Messages are delivered through the form service set in js/site.js. -->
 <header class="book-top">
   <a class="book-mark" href="index.html">TheNyala</a>
   <a class="book-compare" href="index.html#readings">Compare the offerings</a>
@@ -71,7 +88,10 @@
         <a class="step-back" href="book.html">Ready to book? Begin your reading</a>
         <button type="submit" class="hero-cta step-send">Send message</button>
       </div>
+      <!-- a field people never see or reach: a bot that fills it is turned away quietly by nyala-submit -->
+      <label class="trap" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off"></label>
       <p class="form-summary" id="form-summary" role="alert"></p>
+      <p class="form-privacy">Your message goes only to your reader, who replies by email. <a href="privacy.html">Privacy policy</a></p>
     </form>
 
     <div class="intake-thanks" id="thanks" hidden tabindex="-1">

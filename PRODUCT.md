@@ -36,6 +36,8 @@ Static HTML/CSS/JS: `index.html`, `book.html`, `contact.html`, `css/`, `js/` and
 
 ## Users
 
+Primary audience confirmed 4 December 2026: clients worldwide. Position the services as online; do not invent a physical business address or restrict discovery to a Philippine city. ?GEO? in the search work means generative engine optimization, not geographic targeting.
+
 People seeking personal guidance through tarot and astrology who want to book a one-to-one reading. They arrive curious or at a crossroads (love, work, a decision, a life chapter), want to understand what each reading offers, and then book by filling in an intake form.
 
 ## Product Purpose
