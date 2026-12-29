@@ -1,6 +1,6 @@
 // Paying by QR (2026-12-28): the prices and QR pictures shown at the last step of the booking form, on the payment page
 // (pay.html) and on the admin page. While there is no QR picture here, or a reading has no price, that step says payment
-// opens soon and the form can be sent without paying; once both are here, the form asks for the receipt's number first.
+// opens soon, and the form can't be sent: it always asks for the number on the client's receipt first.
 // This file is public, like the rest of the site: put only what a client needs in order to pay.
 // - prices: exactly as clients should read them, with the currency, like '₱1,500'. Changing one changes it at once on the
 //   payment page of every booking, including those already sent.

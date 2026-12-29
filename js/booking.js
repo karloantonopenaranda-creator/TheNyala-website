@@ -298,18 +298,18 @@
   }
   document.getElementById('check-list').addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (b) show(+b.dataset.goto); });
 
-  // ----- Payment, before sending: the price and the QR pictures, and the receipt's number, which is required once there is
-  // something to pay with. Until then the step says so, and nobody is held up by it.
+  // ----- Payment, before sending: the price, the QR pictures, and the receipt's number, which is always required (the user's
+  // decision, 2026-12-29). Until there is something to pay with, no intake can be sent: the step says so, and where to write.
   function buildPay() {
     const { reading, format } = chosen(), price = PAY.priceOf(reading, format), $ = id => document.getElementById(id);
     $('pay-lead').textContent = price ? 'Pay first, then send your intake. We never see your card or your login.'
-      : 'Paying by QR opens soon. For now, send your intake without paying, and your reader will email you the price and how to pay.';
+      : 'Paying by QR opens soon, and you can send your intake once it does. Until then, please ';
+    if (!price) $('pay-lead').append(Object.assign(document.createElement('a'), { href: 'contact', textContent: 'contact us' }), '.');
     $('pay-how').textContent = price ? 'Send the exact price from your bank or e-wallet app. If the app has a note or message, put your name in it.'
       : 'Once it opens, you’ll scan one of these with your bank or e-wallet app, then type the number on your receipt below.';
     $('pay-phone').hidden = !price;
     $('pay-reading').textContent = format ? `${reading}, ${format.replace(/\s*\(.*\)$/, '').toLowerCase()}` : reading;
     $('pay-price').textContent = price || 'Price coming soon';
-    $('pay-optional').hidden = !!price; form.querySelector('[name=pay_reference]').required = !!price;
     PAY.draw($('pay-methods'), !!price);
   }
 

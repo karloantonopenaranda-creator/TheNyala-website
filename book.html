@@ -42,7 +42,7 @@
 <script src="js/site.js?v=20261229-short"></script>
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="stylesheet" href="css/intake-frame.css?v=20261204-loop2">
-<link rel="stylesheet" href="css/pay.css?v=20261228-payfirst">
+<link rel="stylesheet" href="css/pay.css?v=20261229-number">
 <link rel="stylesheet" href="css/intake-form.css?v=20261229-texts">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
@@ -234,7 +234,7 @@
         <p class="pay-how" id="pay-how"></p>
         <p class="pay-phone" id="pay-phone"><strong>Paying on this phone?</strong> Take a screenshot of a QR picture, then upload it where your app scans a QR. Your answers stay here while you’re away.</p>
         <div class="pay-methods" id="pay-methods"></div>
-        <label class="field"><span class="field-label">Reference number on your receipt <em id="pay-optional">optional for now</em></span><input name="pay_reference" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"><small class="hint">Your app shows it once the payment has gone through. Keep the receipt.</small></label>
+        <label class="field"><span class="field-label">Reference number on your receipt</span><input name="pay_reference" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" required><small class="hint">Your app shows it once the payment has gone through. Keep the receipt.</small></label>
       </section>
 
       <div class="step-nav">
@@ -259,6 +259,6 @@
 
 <script src="js/pay-settings.js?v=20261228-payfirst"></script>
 <script src="js/pay-methods.js?v=20261228-payfirst"></script>
-<script src="js/booking.js?v=20261228-inside"></script>
+<script src="js/booking.js?v=20261229-number"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* Paying by QR (2026-12-28): the booking form's last step (book.html) and the payment page (pay.html), on the intake's sheet:
    the price, the QR pictures and one field. */
-.page-pay [hidden], #pay-optional[hidden], #pay-phone[hidden] { display: none !important; }
-#pay-optional { white-space: nowrap; }
+.page-pay [hidden], #pay-phone[hidden] { display: none !important; }
+#pay-lead a { color: var(--card-ink); text-decoration: underline; text-decoration-color: rgba(110, 31, 18, .4); text-underline-offset: 3px; }
 @media (max-width: 380px) { .step-nav:has(.step-send:not([hidden])) { flex-wrap: wrap; } } /* Back and the long send button don't fit side by side on the narrowest phones */
 .pay-how, .step .pay-phone { font-size: 16px; line-height: 1.55; color: #3c2118; }
 .pay-soon { display: grid; place-items: center; width: min(100%, 220px); aspect-ratio: 1; padding: 20px; text-align: center; font-size: 16px; line-height: 1.4; color: #71594b; background: rgba(255, 253, 247, .8); border: 1px dashed #8e6b56; border-radius: 3px; }
