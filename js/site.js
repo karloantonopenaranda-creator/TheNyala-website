@@ -12,13 +12,14 @@
      script loads when a visitor starts on a form, not before, and scores how likely it is that they are a person. The
      function decides what to do with the score. Its floating badge is hidden (css/site.css), which Google allows because
      the forms say that they are protected by reCAPTCHA: keep that line.
-   - metaPixelId: the Meta (Facebook and Instagram) Pixel ID, digits only.
-   - googleTagId: the Google tag ID, like G-XXXXXXXXXX (Google Analytics 4, and Google Ads through it).
-   The tags load only after the visitor accepts them in the consent bar (css/site.css), as the privacy policy says
-   (privacy.html); the choice is kept in this browser, and the privacy page can reopen it. Events sent, when allowed:
-   page view; view_offerings (the Offerings plate comes into view: Meta ViewContent); begin_booking (the booking page
-   opens: Meta InitiateCheckout); booking_sent (the intake is delivered: Meta Lead, Google generate_lead); message_sent
-   (the contact form is delivered: Meta Contact, Google generate_lead).
+   - tagManagerId: the Google Tag Manager container (2026-12-29). The Meta Pixel, Google Analytics and
+     Google Ads are added there, not here. Whoever can publish in it can run any script on these pages.
+   Tag Manager loads only after the visitor accepts in the consent bar (css/site.css), as the privacy policy says
+   (privacy.html); the choice is kept in this browser, and the privacy page can reopen it. It never loads on the payment page
+   (data-no-tags on its script tag), whose address holds the booking's code, nor on the admin page. Events it is given, each a
+   "Custom Event" trigger there: view_offerings (the Offerings plate comes into view); begin_booking (the booking page opens);
+   booking_sent (the intake is delivered); message_sent (the contact form is delivered). The booking ones carry "reading",
+   which reading it is. Never add anything the client typed.
    Attribution: where a visit came from is kept for that visit, and sent with the forms. Someone who clicks an ad today and
    books next week is only recognised if they said yes in the consent bar: then their first and latest ad or link are
    remembered in this browser for 90 days. The bar is shown when a tag is set up, or when the visit came from an ad or a
@@ -28,8 +29,7 @@
   const SETTINGS = {
     formEndpoint: 'https://uajmxaptkmtwjrerfjcw.supabase.co/functions/v1/nyala-submit',
     recaptchaKey: '6LdZzFMuAAAAANru8oHsCzg5AeghT2sOmbJubfJr',
-    metaPixelId: '',
-    googleTagId: '',
+    tagManagerId: 'GTM-5ZSFMWJQ',
   };
 
   const store = (kind, key, value) => { // storage can be missing or blocked (private windows): never let that break a page
@@ -157,41 +157,21 @@
     if (SETTINGS.recaptchaKey) getGoogle().catch(() => {});
   });
 
-  // ----- the ad and analytics tags, with consent
-  const wantsTags = Boolean(SETTINGS.metaPixelId || SETTINGS.googleTagId);
+  // ----- Google Tag Manager, with consent
+  const wantsTags = Boolean(SETTINGS.tagManagerId) && !document.currentScript.hasAttribute('data-no-tags');
   let loaded = false;
   function load() {
     if (loaded || !wantsTags) return;
     loaded = true;
-    if (SETTINGS.metaPixelId) { // Meta's standard Pixel loader
-      const f = window, n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
-      if (!f._fbq) f._fbq = n;
-      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
-      const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.append(s);
-      f.fbq('init', SETTINGS.metaPixelId); f.fbq('track', 'PageView');
-    }
-    if (SETTINGS.googleTagId) {
-      const s = document.createElement('script'); s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(SETTINGS.googleTagId)}`;
-      document.head.append(s);
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      window.gtag('js', new Date()); window.gtag('config', SETTINGS.googleTagId);
-    }
+    const layer = window.dataLayer = window.dataLayer || [];
+    const gtag = function () { layer.push(arguments); }; // Google reads its commands only in this form
+    gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+    layer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const s = document.createElement('script'); s.async = true;
+    s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(SETTINGS.tagManagerId)}`;
+    document.head.append(s);
   }
-  const EVENTS = {
-    view_offerings: d => [['ViewContent', { content_name: 'Offerings' }], ['view_item_list', { item_list_name: 'Offerings' }]],
-    begin_booking: d => [['InitiateCheckout', { content_name: d.reading || 'Not chosen yet' }], ['begin_booking', { reading: d.reading || '' }]],
-    booking_sent: d => [['Lead', { content_name: d.reading || '' }], ['generate_lead', { form: 'intake', reading: d.reading || '' }]],
-    message_sent: () => [['Contact', {}], ['generate_lead', { form: 'contact' }]],
-  };
-  function track(name, data = {}) {
-    if (!loaded || !EVENTS[name]) return;
-    const [[metaName, metaData], [googleName, googleData]] = EVENTS[name](data);
-    if (window.fbq) window.fbq('track', metaName, metaData);
-    if (window.gtag) window.gtag('event', googleName, googleData);
-  }
+  function track(name, data = {}) { if (loaded) window.dataLayer.push({ event: name, ...data }); }
 
   // the consent bar: shown until the visitor chooses, when there is something to ask about: a tag is set up, or this visit
   // came from an ad or a tagged link worth remembering
