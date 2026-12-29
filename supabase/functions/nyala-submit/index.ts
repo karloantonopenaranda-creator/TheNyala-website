@@ -1,4 +1,4 @@
-import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass, readBody, Recent, type Source, text } from './guard.ts'
+import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass, readBody, Recent, text } from './guard.ts'
 
 /**
  * nyala-submit: receives TheNyala website's two forms (the reading intake on book.html and the message on
@@ -19,11 +19,11 @@ import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass,
  * Refused attempts are totalled by hour and reason in nyala_blocked, and one alert goes out when a flood starts.
  *
  * Secrets (Edge Function secrets in the dashboard):
- *   NYALA_SLACK_WEBHOOK a Slack incoming webhook. Its messages never hold a client's details: those stay in Supabase, and
- *                       are read on the admin page.
- *   RESEND_API_KEY      a resend.com API key. On hold (2026-12-28): until it is set, no email is sent.
- *   NYALA_NOTIFY_TO     the reader's email address, where notifications go.
- *   NYALA_NOTIFY_FROM   optional sender, e.g. "TheNyala <bookings@your-domain>" once a domain is verified in Resend;
+ *   (The notices, by Slack or by email, never hold a client's details: those stay in Supabase and are read on the admin page.)
+ *   NYALA_SLACK_WEBHOOK a Slack incoming webhook.
+ *   RESEND_API_KEY      a resend.com API key, for sending only and only from mail.thenyala.com. Until it is set, no email is sent.
+ *   NYALA_NOTIFY_TO     where the notices go: one address, or several separated by commas.
+ *   NYALA_NOTIFY_FROM   the sender, e.g. "TheNyala <bookings@mail.thenyala.com>", the domain verified in Resend;
  *                       defaults to Resend's test sender, which can only email the Resend account's own address.
  *   NYALA_ORIGINS       optional extra allowed origins, comma separated.
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEYS  provided by Supabase.
@@ -178,20 +178,16 @@ function note(reason: string) {
   })())
 }
 
+/** Says that something arrived, and nothing about the client: what they wrote is read on the admin page. */
 async function notify(form: 'intake' | 'contact', row: Record<string, unknown>, id: number) {
-  const lines = form === 'intake'
-    ? [`Reading: ${row.reading}`, `Name: ${row.name}`, `Email: ${row.email}`, ...(row.pay_reference ? [`Payment to check: ${row.pay_reference}`] : []), '',
-      ...Object.entries(row.answers as Record<string, string>).map(([k, v]) => `${label(k)}: ${v}`)]
-    : [`Name: ${row.name}`, `Email: ${row.email}`, '', String(row.message)]
-  const s = row.source as Source
-  const ad = [s.utm_source, s.utm_campaign, s.utm_term, s.utm_content].filter(Boolean).join(' / ')
-  const first = [s.first?.utm_source, s.first?.utm_campaign].filter(Boolean).join(' / ')
-  lines.push('', '—', `Found you through: ${row.channel}${ad ? ` (${ad})` : s.referrer && s.referrer !== 'direct' ? ` (${s.referrer})` : ''}`)
-  if (first && !ad.startsWith(first)) lines.push(`First came from: ${first}`)
-  lines.push('Reply to this email to answer them. All bookings and messages are on the admin page: ' + ADMIN_PAGE)
+  const what = form === 'intake' ? 'booking' : 'message'
+  const reading = READINGS.find((r) => r === row.reading) // the sender can type anything here, so only our own names are repeated
   const sent = await Promise.all([
-    slack(`New ${form === 'intake' ? 'booking' : 'message'} on TheNyala. <${ADMIN_PAGE}|Open the admin page> to read it.`),
-    mail(form === 'intake' ? `New ${row.reading} intake from ${row.name}` : `New message from ${row.name}`, lines, String(row.email)),
+    slack(`New ${what} on TheNyala. <${ADMIN_PAGE}|Open the admin page> to read it.`),
+    mail(`New ${what} on TheNyala${reading ? `: ${reading}` : ''}`, [
+      `A new ${what} has arrived${reading ? ` for a ${reading}` : ''}.${row.pay_reference ? ' The client gave a payment reference number to check.' : ''}`,
+      '', 'Read it and reply on the admin page:', ADMIN_PAGE, '', 'To keep clients’ details private, they are not in this email. Please don’t reply to it.',
+    ]),
   ])
   if (sent.includes(true)) {
     await db(`${form === 'intake' ? 'nyala_intakes' : 'nyala_messages'}?id=eq.${id}`, 'PATCH', { notified_at: new Date().toISOString() })
@@ -224,7 +220,7 @@ async function slack(message: string): Promise<boolean> {
   }
 }
 
-async function mail(subject: string, lines: string[], replyTo?: string): Promise<boolean> {
+async function mail(subject: string, lines: string[]): Promise<boolean> {
   const key = Deno.env.get('RESEND_API_KEY'), to = Deno.env.get('NYALA_NOTIFY_TO')
   if (!key || !to) return false
   try {
@@ -234,7 +230,6 @@ async function mail(subject: string, lines: string[], replyTo?: string): Promise
       body: JSON.stringify({
         from: Deno.env.get('NYALA_NOTIFY_FROM') || 'TheNyala website <onboarding@resend.dev>',
         to: to.split(',').map((t) => t.trim()).filter(Boolean),
-        reply_to: replyTo,
         subject: subject.replace(/\s+/g, ' ').slice(0, 200),
         text: lines.join('\n'),
       }),
@@ -248,14 +243,7 @@ async function mail(subject: string, lines: string[], replyTo?: string): Promise
   }
 }
 
-const LABELS: Record<string, string> = { // book.html's field names
-  pronouns: 'Pronouns', tarot_format: 'Format', dob: 'Date of birth', birthplace: 'Birthplace', birth_time: 'Birth time',
-  birth_time_confidence: 'How sure of the birth time', situation: 'Current situation', reason: 'Reason for the reading',
-  focus: 'Focus', description: 'Description', question: 'Question', questions: 'Questions',
-  chart_areas: 'Chart areas, most important first', tarot_areas: 'Tarot areas, most important first',
-  session_areas: 'Session areas, most important first', preferred_date: 'Preferred date', anything_else: 'Anything else',
-}
-const label = (k: string) => LABELS[k] ?? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+const READINGS = ['Digital Tarot Reading', 'Birth Chart Reading', 'Birth Chart + Tarot Reading'] // book.html's three
 
 function db(path: string, method = 'GET', body?: unknown): Promise<Response> {
   return fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/${path}`, {

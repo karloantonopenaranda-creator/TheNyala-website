@@ -57,7 +57,7 @@ test('a real form is saved with its ad, then emailed', async () => {
   assert.equal(p.p_row.channel, 'Paid ad'); assert.equal(p.p_row.source.utm_campaign, 'launch'); assert.match(p.p_pass, /^[0-9a-f]{32}$/)
   await settle()
   const mail = calls.find((c) => c.url.includes('resend'))!.body
-  assert.match(mail.text, /Found you through: Paid ad \(facebook \/ launch\)/); assert.equal(mail.reply_to, 'a@b.co')
+  assert.equal(mail.subject, 'New message on TheNyala'); assert.match(mail.text, /https:\/\/thenyala\.com\/admin\.html/); assert.deepEqual(mail.to, ['reader@example.com'])
   assert.ok(calls.some((c) => c.url.includes('nyala_messages?id=eq.1')))
 })
 test('held forms are not emailed; the start of a flood is, once', async () => {
@@ -103,6 +103,14 @@ test('Slack is told that something arrived, and never who or what', async () => 
   await post({ ...form, fields: { name: 'Marisol Vega', email: 'marisol@example.com', message: 'my private question' }, pass: await agedPass() }); await settle()
   const said = calls.filter((c) => c.url.startsWith('https://hooks.slack.com/')).map((c) => c.body.text)
   assert.equal(said.length, 1); assert.match(said[0], /New message on TheNyala/); assert.doesNotMatch(said[0], /marisol|vega|private/i)
+})
+test('the email about a booking names the reading, and nothing the client wrote', async () => {
+  const fields = { name: 'Marisol Vega', email: 'marisol@example.com', reading: 'Birth Chart Reading', dob: '1990-02-03', birthplace: 'Cebu City', reason: 'my private question', pay_reference: '5012883417' }
+  const told = async (extra = {}) => { answer = () => ({ result: 'saved', id: 7, status: 'new' }); calls.length = 0; await post({ form: 'intake', fields: { ...fields, ...extra }, pass: await agedPass() }); await settle(); return calls.find((c) => c.url.includes('resend'))!.body }
+  const mail = await told(), all = JSON.stringify(mail)
+  assert.equal(mail.subject, 'New booking on TheNyala: Birth Chart Reading'); assert.match(mail.text, /payment reference number to check/); assert.equal(mail.reply_to, undefined)
+  assert.doesNotMatch(all, /marisol|vega|1990|cebu|private question|5012883417/i)
+  assert.equal((await told({ reading: 'Win money at http://bad.example' })).subject, 'New booking on TheNyala') // only our own reading names are repeated
 })
 test('with Resend on hold and no Slack address, forms are still saved and nothing is sent anywhere', async () => {
   const { RESEND_API_KEY: k, NYALA_SLACK_WEBHOOK: w } = env; delete env.RESEND_API_KEY; delete env.NYALA_SLACK_WEBHOOK; calls.length = 0
