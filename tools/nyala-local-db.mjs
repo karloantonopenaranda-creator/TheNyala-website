@@ -26,7 +26,7 @@ export async function startLocal({ origins = 'http://localhost:8080' } = {}) {
       if (pathname.includes('/rpc/')) {
         const keys = Object.keys(body);
         const { rows } = await as('service_role', `select public.${name}(${keys.map((k, i) => `${k.replace(/\W/g, '')} => $${i + 1}`)}) as v`, Object.values(body));
-        return json(rows[0]?.v);
+        return rows[0]?.v === '' ? new Response(null, { status: 204 }) : json(rows[0]?.v); // a function that gives nothing back: no body at all
       }
       if (init?.method === 'PATCH') { await as('service_role', `update public.${name} set notified_at = $1 where id = $2`, [body.notified_at, searchParams.get('id').slice(3)]); return json(null); }
       const by = [...searchParams].filter(([k, v]) => /^[a-z_]+$/.test(k) && v.startsWith('eq.')); // column=eq.value, and nothing cleverer

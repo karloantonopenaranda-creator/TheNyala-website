@@ -345,7 +345,7 @@ function db(path: string, method = 'GET', body?: unknown): Promise<Response> {
 async function rpc<T>(fn: string, args: unknown): Promise<T | null> {
   try {
     const res = await db(`rpc/${fn}`, 'POST', args)
-    if (res.ok) return await res.json()
+    if (res.ok) { const said = await res.text(); return said ? JSON.parse(said) : null } // empty from a function that gives nothing back
     console.error(fn, res.status, (await res.json().catch(() => ({}))).code) // never the visitor's details
   } catch (e) {
     console.error(fn, e instanceof Error ? e.name : 'failed')
