@@ -6,12 +6,12 @@
 <title>Book a Tarot or Birth Chart Reading — TheNyala</title>
 <meta name="description" content="Book a one-to-one tarot or birth-chart reading with TheNyala, as a PDF with an audio recording or live by video call.">
 <!-- Search and sharing (SEO audit 2026-12-01); see the note in index.html when the site moves to its own domain. -->
-<link rel="canonical" href="https://thenyala.com/book.html">
+<link rel="canonical" href="https://thenyala.com/book">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TheNyala">
 <meta property="og:title" content="Book a Tarot or Birth Chart Reading — TheNyala">
 <meta property="og:description" content="Book a one-to-one tarot or birth-chart reading with TheNyala, as a PDF with an audio recording or live by video call.">
-<meta property="og:url" content="https://thenyala.com/book.html">
+<meta property="og:url" content="https://thenyala.com/book">
 <meta property="og:image" content="https://thenyala.com/assets/social/thenyala-share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,8 +20,8 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "@id": "https://thenyala.com/book.html#webpage",
-  "url": "https://thenyala.com/book.html",
+  "@id": "https://thenyala.com/book#webpage",
+  "url": "https://thenyala.com/book",
   "name": "Book a Tarot or Birth Chart Reading ? TheNyala",
   "inLanguage": "en",
   "isPartOf": {
@@ -39,7 +39,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261228-publish">
 <link rel="stylesheet" href="css/site.css?v=20261229-captcha">
-<script src="js/site.js?v=20261229-gtm"></script>
+<script src="js/site.js?v=20261229-short"></script>
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="stylesheet" href="css/intake-frame.css?v=20261204-loop2">
 <link rel="stylesheet" href="css/pay.css?v=20261228-payfirst">
@@ -51,7 +51,7 @@
 <script src="js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/motion.js?v=20261201-main" defer></script>
-<script src="js/living-collage.js?v=20261201-full-motion" defer></script>
+<script src="js/living-collage.js?v=20261229-short" defer></script>
 <script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 </head>
 <body class="page-booking">
@@ -76,8 +76,8 @@
      step is done. Steps a reading doesn't need are skipped (data-step-for); fields a reading doesn't need are hidden
      and disabled (data-for, data-q), so they're neither checked nor sent. -->
 <header class="book-top">
-  <a class="book-mark" href="index.html">TheNyala</a>
-  <a class="book-compare" href="index.html#readings">Compare the offerings</a>
+  <a class="book-mark" href="./">TheNyala</a>
+  <a class="book-compare" href="./#readings">Compare the offerings</a>
 </header>
 
 <main class="intake-page">
@@ -247,13 +247,13 @@
       <!-- a field people never see or reach: a bot that fills it is turned away quietly by nyala-submit -->
       <label class="trap" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off"></label>
       <p class="form-summary" id="form-summary" role="alert"></p>
-      <p class="form-privacy">This site is protected by reCAPTCHA. <a href="privacy.html">Privacy policy</a></p>
+      <p class="form-privacy">This site is protected by reCAPTCHA. <a href="privacy">Privacy policy</a></p>
     </form>
 
     <div class="intake-thanks" id="thanks" hidden tabindex="-1">
       <h2>Thank you</h2>
       <p>Your <strong id="thanks-reading"></strong> intake is in, <span id="thanks-name"></span>. <span id="thanks-next"></span></p>
-      <a class="hero-cta" href="index.html">Back to the home page</a>
+      <a class="hero-cta" href="./">Back to the home page</a>
     </div>
   </div>
 </main>

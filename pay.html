@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pay for your reading — TheNyala</title>
-<!-- Each booking's own payment page (2026-12-28), opened as pay.html#ITS-CODE from a link the assistant sends, when a
+<!-- Each booking's own payment page (2026-12-28), opened as /pay#ITS-CODE from a link the assistant sends, when a
      booking came without its payment (paying is normally the last step of book.html). Prices and QR pictures come from js/pay-settings.js. Kept out of search and out of sitemap.xml. -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="stylesheet" href="css/pay.css?v=20261228-payfirst">
 <script>document.documentElement.classList.add('has-living-collage')</script>
-<script src="js/site.js?v=20261229-gtm" data-no-tags></script>
+<script src="js/site.js?v=20261229-short" data-no-tags></script>
 <script src="js/pay-settings.js?v=20261228-payfirst"></script>
 <script src="js/pay-methods.js?v=20261228-payfirst"></script>
 <script src="js/pay.js?v=20261228-payfirst" defer></script>
@@ -33,8 +33,8 @@
 </defs></svg>
 
 <header class="book-top">
-  <a class="book-mark" href="index.html">TheNyala</a>
-  <a class="book-compare" href="contact.html">Ask a question</a>
+  <a class="book-mark" href="./">TheNyala</a>
+  <a class="book-compare" href="contact">Ask a question</a>
 </header>
 
 <main class="intake-page">
@@ -78,7 +78,7 @@
       <h2 id="pay-said-title"></h2>
       <p id="pay-said-text"></p>
       <button type="button" class="pay-copy" id="pay-again" hidden>Change the reference number</button>
-      <a class="hero-cta" id="pay-home" href="index.html">Back to the home page</a>
+      <a class="hero-cta" id="pay-home" href="./">Back to the home page</a>
     </div>
   </div>
 </main>

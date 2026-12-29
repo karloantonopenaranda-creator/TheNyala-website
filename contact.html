@@ -6,12 +6,12 @@
 <title>Contact us — TheNyala</title>
 <meta name="description" content="Questions about a tarot or birth-chart reading with TheNyala? Write here and your reader will reply by email.">
 <!-- Search and sharing (SEO audit 2026-12-01); see the note in index.html when the site moves to its own domain. -->
-<link rel="canonical" href="https://thenyala.com/contact.html">
+<link rel="canonical" href="https://thenyala.com/contact">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TheNyala">
 <meta property="og:title" content="Contact us — TheNyala">
 <meta property="og:description" content="Questions about a tarot or birth-chart reading with TheNyala? Write here and your reader will reply by email.">
-<meta property="og:url" content="https://thenyala.com/contact.html">
+<meta property="og:url" content="https://thenyala.com/contact">
 <meta property="og:image" content="https://thenyala.com/assets/social/thenyala-share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,8 +20,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ContactPage",
-  "@id": "https://thenyala.com/contact.html#webpage",
-  "url": "https://thenyala.com/contact.html",
+  "@id": "https://thenyala.com/contact#webpage",
+  "url": "https://thenyala.com/contact",
   "name": "Contact us ? TheNyala",
   "inLanguage": "en",
   "isPartOf": {
@@ -39,7 +39,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261228-publish">
 <link rel="stylesheet" href="css/site.css?v=20261229-captcha">
-<script src="js/site.js?v=20261229-gtm"></script>
+<script src="js/site.js?v=20261229-short"></script>
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
@@ -48,7 +48,7 @@
 <script src="js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/motion.js?v=20261201-main" defer></script>
-<script src="js/living-collage.js?v=20261201-full-motion" defer></script>
+<script src="js/living-collage.js?v=20261229-short" defer></script>
 <script src="js/contact.js?v=20261228-supabase" defer></script>
 <script src="js/cursor.js?v=20261128-nyala-pointer" defer></script>
 </head>
@@ -65,8 +65,8 @@
 <!-- Contact: a short message form on the client's intake stationery, on the collage paper like the booking page
      (it shares the intake's styles). Messages are delivered through the form service set in js/site.js. -->
 <header class="book-top">
-  <a class="book-mark" href="index.html">TheNyala</a>
-  <a class="book-compare" href="index.html#readings">Compare the offerings</a>
+  <a class="book-mark" href="./">TheNyala</a>
+  <a class="book-compare" href="./#readings">Compare the offerings</a>
 </header>
 
 <main class="intake-page">
@@ -85,19 +85,19 @@
       </div>
       <label class="field"><span class="field-label">Message</span><textarea name="message" rows="7" required></textarea></label>
       <div class="step-nav">
-        <a class="step-back" href="book.html">Ready to book? Begin your reading</a>
+        <a class="step-back" href="book">Ready to book? Begin your reading</a>
         <button type="submit" class="hero-cta step-send">Send message</button>
       </div>
       <!-- a field people never see or reach: a bot that fills it is turned away quietly by nyala-submit -->
       <label class="trap" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off"></label>
       <p class="form-summary" id="form-summary" role="alert"></p>
-      <p class="form-privacy">This site is protected by reCAPTCHA. <a href="privacy.html">Privacy policy</a></p>
+      <p class="form-privacy">This site is protected by reCAPTCHA. <a href="privacy">Privacy policy</a></p>
     </form>
 
     <div class="intake-thanks" id="thanks" hidden tabindex="-1">
       <h2>Thank you</h2>
       <p>Your message is in, <span id="thanks-name"></span>. Your reader will reply to <strong id="thanks-email"></strong> by email.</p>
-      <a class="hero-cta" href="index.html">Back to the home page</a>
+      <a class="hero-cta" href="./">Back to the home page</a>
     </div>
   </div>
 </main>

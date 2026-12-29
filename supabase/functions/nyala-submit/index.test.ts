@@ -59,7 +59,7 @@ test('a real form is saved with its ad, then emailed', async () => {
   assert.equal(p.p_row.channel, 'Paid ad'); assert.equal(p.p_row.source.utm_campaign, 'launch'); assert.match(p.p_pass, /^[0-9a-f]{32}$/)
   await settle()
   const mail = calls.find((c) => c.url.includes('resend'))!.body
-  assert.equal(mail.subject, 'New message on TheNyala'); assert.match(mail.text, /https:\/\/thenyala\.com\/admin\.html/); assert.deepEqual(mail.to, ['reader@example.com'])
+  assert.equal(mail.subject, 'New message on TheNyala'); assert.match(mail.text, /https:\/\/thenyala\.com\/admin(?!\.html)/); assert.deepEqual(mail.to, ['reader@example.com'])
   assert.ok(calls.some((c) => c.url.includes('nyala_messages?id=eq.1')))
 })
 test('held forms are not emailed; the start of a flood is, once', async () => {

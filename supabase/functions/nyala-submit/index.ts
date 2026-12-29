@@ -44,7 +44,7 @@ const ORIGINS = new Set([
   ...(Deno.env.get('NYALA_ORIGINS') ?? '').split(',').map((o) => o.trim()).filter(Boolean),
 ])
 const MAX_BODY = 200_000
-const ADMIN_PAGE = 'https://thenyala.com/admin.html'
+const ADMIN_PAGE = 'https://thenyala.com/admin'
 const PER_MINUTE = 40 // requests a minute from one connection, before anything else is looked at
 
 const KEY = serviceKey()

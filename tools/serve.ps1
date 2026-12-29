@@ -28,6 +28,7 @@ $handle = {
     $rel = [Uri]::UnescapeDataString($req.Url.AbsolutePath.TrimStart('/'))
     if ($rel -eq '' -or $rel.EndsWith('/')) { $rel += 'index.html' }
     $path = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
+    if (-not (Test-Path -LiteralPath $path) -and (Test-Path -LiteralPath "$path.html" -PathType Leaf)) { $path += '.html' } # /book opens book.html, as on GitHub Pages
     if (-not $path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $path -PathType Leaf)) {
       $bytes = [System.Text.Encoding]::UTF8.GetBytes("Not found: /$rel")
       $res.StatusCode = 404; $res.ContentLength64 = $bytes.Length

@@ -1,6 +1,7 @@
 // The admin page (admin.html): sign in, read bookings and messages, reply, and mark them. Everything comes from the
 // nyala-admin function (supabase/functions/nyala-admin), which checks the session each time. What clients wrote is only ever
 // put on the page as plain text (see el), never as HTML. The session's code is kept for this tab only and is gone with it.
+if (location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.slice(0, -5) + location.search + location.hash); // an old link: the address is /admin now
 const HERE = ['localhost', '127.0.0.1'].includes(location.hostname); // the practice copy, run by tools/admin-demo.mjs
 const API = HERE ? '/practice/nyala-admin' : 'https://uajmxaptkmtwjrerfjcw.supabase.co/functions/v1/nyala-admin';
 const $ = id => document.getElementById(id);
@@ -90,7 +91,7 @@ function handle(form, fn) {
 }
 handle($('login'), async ({ email, password, code }) => { const r = await ask('login', { email, password, code }); keep(r.session); await start(); });
 
-// ----- the setup link: admin.html#setup=...
+// ----- the setup link: /admin#setup=...
 let link = null, secret = null;
 async function beginSetup(code) {
   link = code; keep(null);
@@ -215,7 +216,7 @@ function payPart(item) {
       p.state === 'paid' ? row('Checked', `${long(p.paid_at)}, by ${p.paid_by}`) : null),
     el('div', { className: 'pay-acts' },
       ...{ unpaid: [act('paid', 'Mark as paid')], sent: [act('paid', 'Payment received', true), act('unpaid', 'I can’t find it')], paid: [act(p.reference ? 'sent' : 'unpaid', 'Undo')] }[p.state],
-      p.state === 'paid' ? null : copier('Copy payment link', () => new URL(`pay.html#${PAY.showCode(p.code)}`, location.href).href)));
+      p.state === 'paid' ? null : copier('Copy payment link', () => new URL(`pay#${PAY.showCode(p.code)}`, location.href).href)));
 }
 async function markPay(state, button) {
   if (button.getAttribute('aria-busy') === 'true') return;

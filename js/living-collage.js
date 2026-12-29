@@ -17,7 +17,7 @@
   if(motionOff)document.querySelectorAll('a[href]').forEach(a=>{
     if(a.getAttribute('href').startsWith('#'))return;
     const url=new URL(a.href,location.href);
-    if(url.origin!==location.origin||!/(?:\/|\/(?:index|book|contact|reviews)\.html)$/.test(url.pathname))return;
+    if(url.origin!==location.origin||!/(?:\/|\/(?:index|book|contact|reviews)(?:\.html)?)$/.test(url.pathname))return;
     url.searchParams.set('full-motion','0');a.href=url.href;
   });
 

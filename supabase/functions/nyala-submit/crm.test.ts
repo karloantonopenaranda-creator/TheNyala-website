@@ -53,7 +53,7 @@ test('a booking arrives as a contact, a card under New, and a note with every an
   const [note] = ghl.notes
   assert.deepEqual(note.relations, [{ objectKey: 'contact', recordId: 'contact-1' }, { objectKey: 'opportunity', recordId: card.id }])
   assert.match(note.body, /Where do I begin\?<br>And &lt;b&gt;when&lt;\/b&gt; &amp; how\?/, 'what is typed can only be text')
-  assert.match(note.body, /Saturday,? 9 January 2027/); assert.ok(note.body.includes(`https://thenyala.com/pay.html#${code}`)); assert.match(note.body, /Found us through<\/strong><br>Direct/)
+  assert.match(note.body, /Saturday,? 9 January 2027/); assert.ok(note.body.includes(`https://thenyala.com/pay#${code}`)); assert.match(note.body, /Found us through<\/strong><br>Direct/)
   assert.ok((await one('select crm from public.nyala_intakes')).crm.done); assert.equal(ghl.notes.length, 1)
   assert.equal(mails.length, 1); assert.doesNotMatch(mails[0].text, /GoHighLevel|Marisol/); assert.equal(logged.length, 0)
 })

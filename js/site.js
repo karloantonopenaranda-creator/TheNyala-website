@@ -26,6 +26,10 @@
    tagged link. The booking is credited to the latest ad or tagged link, not to the direct visit that followed it. */
 (() => {
   'use strict';
+  // The pages' addresses have no .html (2026-12-29): GitHub Pages opens /book from book.html. An old link still works, and
+  // its address is tidied here, before anything records or measures it.
+  if (/^http/.test(location.protocol) && location.pathname.endsWith('.html')) history.replaceState(history.state, '', location.pathname.replace(/(\/index)?\.html$/, m => (m === '.html' ? '' : '/')) + location.search + location.hash);
+
   const SETTINGS = {
     formEndpoint: 'https://uajmxaptkmtwjrerfjcw.supabase.co/functions/v1/nyala-submit',
     recaptchaKey: '6LdZzFMuAAAAANru8oHsCzg5AeghT2sOmbJubfJr',
@@ -177,7 +181,7 @@
   // came from an ad or a tagged link worth remembering
   function bar() {
     if (document.querySelector('.consent')) return;
-    const privacy = new URL('privacy.html', document.baseURI).href;
+    const privacy = new URL('privacy', document.baseURI).href;
     const el = document.createElement('section');
     el.className = 'consent'; el.setAttribute('aria-label', 'Cookie choice');
     el.innerHTML = '<p>May we use cookies to see which of our ads bring visitors here? Nothing is shared until you say yes. '

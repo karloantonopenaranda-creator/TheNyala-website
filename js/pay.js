@@ -1,4 +1,4 @@
-// The payment page (pay.html#CODE). It asks nyala-submit what the code is for, shows the price and the QR pictures from
+// The payment page (/pay#CODE). It asks nyala-submit what the code is for, shows the price and the QR pictures from
 // js/pay-settings.js, and sends the receipt's reference number. The assistant then finds the payment in the business's own
 // app and marks it paid on the admin page; this page shows that too, the next time it is opened.
 (() => {
@@ -6,7 +6,7 @@
   const $ = id => document.getElementById(id);
   let PAY = window.NYALA_PAY, code = '', booking = null, send = (...given) => window.NyalaSite.payment(...given);
 
-  // pay.html#PREVIEW: a sample of this page, to look at. It sends nothing, and its QR pictures can't take a payment.
+  // /pay#PREVIEW: a sample of this page, to look at. It sends nothing, and its QR pictures can't take a payment.
   function preview() {
     const sample = name => ({ name: `${name} (sample)`, image: 'assets/pay/sample-qr.svg', account: 'Name on the account', number: '0900 000 0000' });
     PAY = { ...window.NYALA_PAY, prices: { 'Birth Chart Reading': 'Your price here' }, methods: [sample('GCash'), sample('Maya')] };

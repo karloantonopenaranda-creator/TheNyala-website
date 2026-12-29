@@ -53,10 +53,10 @@ const START = `<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 <style>body{max-width:620px;margin:40px auto;padding:0 20px;font:18px/1.55 system-ui;color:#2a0c07;background:#f6f0e6}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin:34px 0 6px}a{color:#6e1f12}
 code{font:600 18px ui-monospace,Consolas,monospace;background:#fffdf7;padding:2px 8px;border-radius:3px}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;align-items:baseline}dd{margin:0}</style>
 <h1>Practice copy of the admin page</h1><p>The clients here are made up. Nothing you do on this copy reaches the live website.</p>
-<h2>Look around first</h2><p><a href="/admin.html" target="_blank">Open the sign-in page</a> and use these:</p>
+<h2>Look around first</h2><p><a href="/admin" target="_blank">Open the sign-in page</a> and use these:</p>
 <dl><dt>Email</dt><dd><code>${PRACTICE.email}</code></dd><dt>Password</dt><dd><code>${PRACTICE.password}</code></dd><dt>Code</dt><dd><code id="c">······</code> <span id="s"></span></dd></dl>
 <h2>Try the assistant’s first visit</h2><p><a href="/practice/setup" target="_blank">Open a setup link</a> to choose a password and add it to your phone. Each press makes a new link and cancels the one before.</p>
-<h2>Send yourself a booking</h2><p><a href="/book.html" target="_blank">Fill in the booking form</a> or <a href="/contact.html" target="_blank">write a message</a>. A booking appears under Bookings and a message under Messages, within a minute.</p>
+<h2>Send yourself a booking</h2><p><a href="/book" target="_blank">Fill in the booking form</a> or <a href="/contact" target="_blank">write a message</a>. A booking appears under Bookings and a message under Messages, within a minute.</p>
 <h2>Try a payment</h2><p>At the last step of the booking form, type any number as the reference, then send. The booking shows under Payments on the admin page. The prices and QR pictures here are samples.</p>
 <script>const t=async()=>{const r=await(await fetch('/practice/code')).json();c.textContent=r.code;s.textContent='changes in '+r.left+' s'};t();setInterval(t,1000)</script>`;
 
@@ -76,9 +76,10 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/practice') return send(200, TYPES['.html'], START);
     if (pathname === '/practice/code') return send(200, TYPES['.json'], JSON.stringify({ code: await codeAt(PRACTICE.secret, stepNow()), left: 30 - Math.floor(Date.now() / 1000) % 30 }));
     if (pathname === '/practice/sample-qr.svg') return send(200, TYPES['.svg'], sampleQr());
-    if (pathname === '/practice/setup') return send(302, 'text/plain', '', { Location: await local.invite('assistant@example.com', 'Assistant', '/admin.html') });
+    if (pathname === '/practice/setup') return send(302, 'text/plain', '', { Location: await local.invite('assistant@example.com', 'Assistant', '/admin') });
 
-    const file = path.join(ROOT, decodeURIComponent(pathname.endsWith('/') ? pathname + 'index.html' : pathname));
+    let file = path.join(ROOT, decodeURIComponent(pathname.endsWith('/') ? pathname + 'index.html' : pathname));
+    if (!existsSync(file) && existsSync(file + '.html')) file += '.html'; // /book opens book.html, as on GitHub Pages
     if (!file.startsWith(ROOT + path.sep) || !existsSync(file) || !statSync(file).isFile()) return send(404, 'text/plain', 'Not found');
     // this copy's forms go to this copy's database, never to the live one
     if (pathname === '/js/site.js') return send(200, TYPES['.js'], readFileSync(file, 'utf8').replace(/formEndpoint: '[^']*'/, "formEndpoint: '/practice/nyala-submit'").replace(/recaptchaKey: '[^']*'/, "recaptchaKey: ''"));

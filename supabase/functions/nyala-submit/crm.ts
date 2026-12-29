@@ -200,7 +200,7 @@ export function noteOf(item: Item): string[] {
     part('From', `${item.name}\n${item.email}`),
     ...(item.kind === 'booking' ? [part('Reading', String(item.reading)), ...keys.map((k) => part(ANSWERS[k] ?? k.replace(/_/g, ' '), pretty(k, String(given[k]))))] : [part('Message', String(item.message))]),
     ...(item.pay_reference ? [part('Payment', toCheck(item.pay_reference))]
-      : item.pay_code ? [part('Payment', `No reference number was given. This booking’s payment page:\n${SITE}/pay.html#${item.pay_code}`)] : []),
+      : item.pay_code ? [part('Payment', `No reference number was given. This booking’s payment page:\n${SITE}/pay#${item.pay_code}`)] : []),
     ...(item.channel ? [part('Found us through', item.channel)] : []),
   ]
 }
