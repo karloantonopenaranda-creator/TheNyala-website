@@ -280,7 +280,7 @@ Both pages are a single column of objects centred on the paper, each with its ow
 
 **The guest book** is two equal pages inside a cover padded clamp(10px, 1.1vw, 16px). At 820px and below the pages stack and the ruled page shortens to 190px.
 
-**The intake** is centred: top bar (wordmark and "Compare the offerings"), heading and line, the progress line (up to 720px), then the sheet. The sheet's padding clears the ornamental border (142px bands, 92px sides; 116px and 38px on phones). Fields pair in two columns with an 18px gap and stack at 640px. On phones the progress shows points only, with "Step n of m · name" beneath.
+**The intake** is centred: top bar (the wordmark), heading and line, the progress line (up to 720px), then the sheet. The sheet's padding clears the ornamental border (142px bands, 92px sides; 116px and 38px on phones). Fields pair in two columns with an 18px gap and stack at 640px. On phones the progress shows points only, with "Step n of m · name" beneath.
 
 Breakpoints in use: 640, 720, 820, 900, 1000, 1100px.
 
@@ -441,6 +441,7 @@ GSAP 3.15.1 with ScrollTrigger and Lenis 1.3.27, vendored in `js/vendor/`; the s
 - **2026-12-29 (Google Tag Manager):** from a reviewer's suggestion, the person running the ads adds the Meta Pixel and Google's tags in Tag Manager (container `GTM-5ZSFMWJQ`), so the site no longer has its own loaders for them. `js/site.js` loads it only after a yes in the consent bar, which every new visitor now sees, and gives it four events (view_offerings, begin_booking, booking_sent, message_sent) with nothing a client typed. It stays off the payment page (`data-no-tags`), whose address holds the booking's code, and off the admin page.
 - **2026-12-29 (addresses without .html):** at the user's request the pages are linked and listed as `/`, `/book`, `/contact`, `/privacy`, `/pay#CODE` and `/admin`. The files keep their names: GitHub Pages opens `/book` from `book.html` by itself, and so do `tools/serve.ps1` and `tools/admin-demo.mjs`. Write links the short way (`href="book"`, `href="./#readings"`), and keep canonical links, sharing tags, structured data and the sitemap on the same addresses. Old `.html` links still open; `js/site.js` (and `js/admin.js`) then tidies the address before a visit is recorded or measured. `/book/` with a slash at the end doesn't exist and shows the lost page.
 - **2026-12-29 (the tab says TheNyala first):** at the user's request the home page's title starts with the name: "TheNyala — Online Tarot & Birth Chart Readings". The words after it stay, because they are what search results show and match. The other pages keep "Page — TheNyala". The same edit repaired six question marks that stood where a dash or an apostrophe belonged (three in the offerings' answers, three in the structured data).
+- **2026-12-29 (a quieter top bar):** at the user's request "Compare the offerings" is gone from the top bar of the booking, contact and privacy pages. The wordmark still leads back to the home page.
 
 ## Unselected UI and UX studies
 

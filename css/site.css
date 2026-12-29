@@ -30,6 +30,10 @@
 .form-privacy a { color: var(--card-ink); text-decoration: underline; text-decoration-color: rgba(110, 31, 18, .4); text-underline-offset: 3px; }
 .step-send[aria-busy="true"] { opacity: .65; cursor: progress; }
 
+/* The top bar of the booking, contact, payment and privacy pages: the name is easy to tap and keeps the bar its height, with or
+   without a link beside it */
+.book-mark { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* The privacy policy page (privacy.html): the intake's top bar, then the policy as plain reading text on the paper */
 .policy { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; color: var(--night); }
 .policy h1 { font-family: var(--brand-face); font-weight: 400; font-synthesis: none; font-size: clamp(34px, 4vw, 52px); line-height: 1.08; margin: 12px 0 10px; }
