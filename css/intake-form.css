@@ -6,16 +6,18 @@
 .page-booking .intake:not([hidden]) { display: flex; flex-direction: column; }
 .page-booking .step { gap: var(--gap); }
 .page-booking .step-group { gap: var(--gap); }
+.page-booking .step[data-step="about"] { padding-bottom: 30px; } /* the shortest step: its last field ends just above the lower curls */
 
 /* the arch at the top: the title, and its line when it has one. The fields start below the border's curls */
 .page-booking .step-title { display: grid; place-content: center; min-height: calc(var(--band) * .6 - var(--gap)); font-size: 36px; text-align: center; }
 .page-booking .step-lead { justify-self: center; max-width: 372px; margin-top: -14px; font-size: 15.5px; text-align: center; color: var(--soft); }
 .page-booking .step-title:has(+ .step-lead) { min-height: calc(var(--band) * .32); }
 
-/* the arch at the bottom: Back and Continue, then one line of reassurance */
+/* the arch at the bottom: Back and Continue, then the privacy link, with room kept below it so the last field stays clear of
+   the border's lower curls */
 .page-booking .form-summary { order: 1; margin-top: 20px; font-size: 16px; text-align: center; }
 .page-booking .step-nav { order: 2; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-top: 44px; padding-top: 0; border-top: 0; }
-.page-booking .form-privacy { order: 3; align-self: center; max-width: 292px; margin-top: 10px; font-family: var(--hero-face); font-size: 15px; text-align: center; text-wrap: balance; color: var(--soft); }
+.page-booking .form-privacy { order: 3; align-self: center; max-width: 292px; min-height: 3em; margin-top: 10px; font-family: var(--hero-face); font-size: 15px; text-align: center; text-wrap: balance; color: var(--soft); }
 .page-booking .step-nav:has(.step-nav-note:not([hidden])) ~ .form-privacy { display: none; } /* the first step asks nothing private and has its own note */
 .page-booking :is(.step-next, .step-send) { margin-left: 0; }
 .page-booking .step-nav-note { order: 1; flex: 0 1 100%; max-width: 340px; font-size: 15px; text-align: center; text-wrap: balance; color: var(--soft); }
@@ -99,6 +101,7 @@
   .page-booking .step-lead { margin-top: 0; }
   .page-booking .step-nav { gap: 8px 14px; margin-top: 32px; }
   .page-booking :is(.form-privacy, .step-nav-note) { max-width: 54cqi; font-size: 14.5px; line-height: 1.4; }
+  .page-booking .form-privacy { min-height: 4.2em; }
   .page-booking .pick span { grid-template-columns: 62px minmax(0, 1fr) 20px; column-gap: 12px; padding: 10px 12px; }
   .page-booking .pick b { font-size: 20px; } .page-booking .pick small { margin-top: 2px; font-size: 15px; }
   .page-booking .pick span::after { width: 20px; height: 20px; }

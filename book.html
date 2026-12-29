@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <link rel="stylesheet" href="css/intake-frame.css?v=20261204-loop2">
 <link rel="stylesheet" href="css/pay.css?v=20261228-payfirst">
-<link rel="stylesheet" href="css/intake-form.css?v=20261228-inside">
+<link rel="stylesheet" href="css/intake-form.css?v=20261229-texts">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
 <!-- GSAP 3.15.1 and Lenis 1.3.27 are local. Motion watches booking.js without changing its validation or steps. -->
@@ -124,7 +124,7 @@
           <label class="field"><span class="field-label">Preferred name</span><input name="name" autocomplete="given-name" required></label>
           <label class="field" data-for="tarot session combo"><span class="field-label">Pronouns <em>optional</em></span><input name="pronouns" placeholder="e.g. she/her, they/them"></label>
         </div>
-        <label class="field"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" required><small class="hint">Your reader will use this to confirm the details with you.</small></label>
+        <label class="field"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" required></label>
       </section>
 
       <section class="step" data-step="chart" data-step-for="chart combo" aria-labelledby="step-chart" hidden>
@@ -247,7 +247,7 @@
       <!-- a field people never see or reach: a bot that fills it is turned away quietly by nyala-submit -->
       <label class="trap" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off"></label>
       <p class="form-summary" id="form-summary" role="alert"></p>
-      <p class="form-privacy">Your answers go only to your reader, to prepare your reading. <a href="privacy.html">Privacy policy</a></p>
+      <p class="form-privacy"><a href="privacy.html">Privacy policy</a></p>
     </form>
 
     <div class="intake-thanks" id="thanks" hidden tabindex="-1">
