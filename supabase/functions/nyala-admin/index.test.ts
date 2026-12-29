@@ -105,6 +105,17 @@ test('bookings and messages are listed and counted apart, and together when no k
   assert.deepEqual(m.waiting, b.waiting)
   await local.db.query('delete from public.nyala_intakes where id = $1', [booking]); await local.db.query('delete from public.nyala_messages where id = $1', [message])
 })
+test('a form that may not be from a person is saved under Held, with its payment reference; others as before', async () => {
+  const save = async (form: string, row: object, client = 'hold-test') => (await local.as('service_role', 'select public.nyala_save_form($1, $2, $3, null) as v', [form, JSON.stringify(row), client])).rows[0].v as any
+  const booking = { name: 'Doubt', email: 'd@example.com', reading: 'Birth Chart Reading', pay_reference: 'ABC12345' }, message = { name: 'Doubt', email: 'd@example.com', message: 'Hi' }
+  const held = await save('intake', { ...booking, hold: true }), plain = await save('contact', message), no = await save('contact', { ...message, hold: false }), said = await save('contact', { ...message, hold: true })
+  assert.deepEqual([held, plain, no, said].map((v) => [v.result, v.status, v.crowded]), [['saved', 'held', false], ['saved', 'new', false], ['saved', 'new', false], ['saved', 'held', false]])
+  const kept = await one('select status, pay_state, pay_reference from public.nyala_intakes where id = $1', [held.id])
+  assert.deepEqual({ ...kept }, { status: 'held', pay_state: 'sent', pay_reference: 'ABC12345' })
+  for (let i = 0; i < 2; i++) await save('contact', message)
+  assert.deepEqual(Object.values(await save('contact', message)).includes(true), true, 'too many from one connection: crowded')
+  await local.db.query("delete from public.nyala_intakes where name = 'Doubt'"); await local.db.query("delete from public.nyala_messages where name = 'Doubt'")
+})
 test('older ones come fifty at a time, none twice and none missed', async () => {
   const { session } = await join('page@example.com', 'Pager')
   await local.db.query(`insert into public.nyala_messages (name, email, message, status, created_at) select 'P' || n, 'p@example.com', 'x', 'done', now() - n * interval '1 minute' from generate_series(1, 120) n`)

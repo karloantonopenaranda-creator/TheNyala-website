@@ -16,6 +16,8 @@ import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass,
  *   3. a form needs a pass: the page asks for one (GET), it is signed, good from 3 seconds to 2 hours, and works once;
  *   4. nyala_save_form (supabase/migrations) counts and saves in one step, so a thousand forms sent at the same moment
  *      are still counted one by one: past the limits in nyala_guard they are held for the reader to check, then refused.
+ * Beside those, Google's reCAPTCHA v3 scores each sender. It is sometimes wrong about people (a VPN, a blocker), so a
+ * doubtful form is never refused: it is kept under Held, and announced as one to check.
  * Refused attempts are totalled by hour and reason in nyala_blocked, and one alert goes out when a flood starts.
  *
  * Secrets (Edge Function secrets in the dashboard):
@@ -25,6 +27,7 @@ import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass,
  *   NYALA_NOTIFY_TO     where the notices go: one address, or several separated by commas.
  *   NYALA_NOTIFY_FROM   the sender, e.g. "TheNyala <bookings@mail.thenyala.com>", the domain verified in Resend;
  *                       defaults to Resend's test sender, which can only email the Resend account's own address.
+ *   NYALA_RECAPTCHA_SECRET  the secret half of the reCAPTCHA v3 key in js/site.js. Until it is set, Google is not asked.
  *   NYALA_ORIGINS       optional extra allowed origins, comma separated.
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEYS  provided by Supabase.
  */
@@ -106,6 +109,8 @@ Deno.serve(async (req) => {
     if (!row.message) return no(400, 'Write a message.')
   }
 
+  const doubtful = !await looksHuman(body.captcha, form)
+  if (doubtful) row.hold = true
   const saved = await save(form, row, client, pass.ok ? pass.id : null)
   if (!saved) return no(503, 'The form could not be saved just now.', undefined, 'busy') // the page tries again by itself
   if (saved.alert) EdgeRuntime.waitUntil(alertReader())
@@ -114,11 +119,11 @@ Deno.serve(async (req) => {
     return no(429, SLOW_DOWN)
   }
   // the notices go after the answer: the visitor's form is already safe, and a failure is only logged
-  if (saved.result === 'saved' && saved.status === 'new') EdgeRuntime.waitUntil(notify(form, row, saved.id))
+  if (saved.result === 'saved' && (saved.status === 'new' || (doubtful && saved.crowded === false))) EdgeRuntime.waitUntil(notify(form, row, saved.id, doubtful))
   return reply({ ok: true, ...(saved.code ? { code: saved.code } : {}) }, 200, cors) // the code opens the booking's payment page
 })
 
-interface Saved { result: 'saved' | 'duplicate' | 'refused' | 'busy'; id: number; status?: string; reason?: string; alert?: boolean; code?: string | null }
+interface Saved { result: 'saved' | 'duplicate' | 'refused' | 'busy'; id: number; status?: string; reason?: string; alert?: boolean; code?: string | null; crowded?: boolean }
 
 const BAD_REFERENCE = 'Type the reference number from your receipt. It has only letters and numbers.'
 /** A receipt's reference number as it is kept, in capitals without spaces or dashes; null when it can't be one. */
@@ -141,6 +146,28 @@ async function payment(body: Record<string, unknown>, no: (status: number, error
     ]))
   }
   return yes({ ok: true, reading: said.reading, format: said.format, state: said.state })
+}
+
+const PERSON = 0.5 // reCAPTCHA's own suggestion; its scores run from 0, a bot, to 1, a person
+
+/** Whether Google's reCAPTCHA takes the sender for a person. Yes, too, while it is off or the trouble is ours or Google's: the other checks still stand. */
+async function looksHuman(token: unknown, form: string): Promise<boolean> {
+  const secret = Deno.env.get('NYALA_RECAPTCHA_SECRET')?.trim()
+  if (!secret) return true
+  const response = text(token, 8000)
+  if (!response) return false
+  try {
+    const res = await fetch('https://www.google.com/recaptcha/api/siteverify', { method: 'POST', body: new URLSearchParams({ secret, response }), signal: AbortSignal.timeout(6_000) })
+    const said = await res.json(), wrong: string[] = said['error-codes'] ?? []
+    if (!res.ok || wrong.some((w) => /secret|bad-request/.test(w))) { console.error('recaptcha failed', res.status, wrong.join()); return true }
+    const ours = [...ORIGINS].some((o) => new URL(o).hostname === said.hostname)
+    const person = said.success === true && ours && said.action === form && said.score >= PERSON
+    if (!person) console.info('recaptcha: held', form, said.score, wrong.join())
+    return person
+  } catch (e) {
+    console.error('recaptcha failed', e instanceof Error ? e.name : 'failed')
+    return true
+  }
 }
 
 /** Saves through nyala_save_form, trying again for up to about 4 seconds while other forms are being saved. */
@@ -179,13 +206,14 @@ function note(reason: string) {
 }
 
 /** Says that something arrived, and nothing about the client: what they wrote is read on the admin page. */
-async function notify(form: 'intake' | 'contact', row: Record<string, unknown>, id: number) {
-  const what = form === 'intake' ? 'booking' : 'message'
+async function notify(form: 'intake' | 'contact', row: Record<string, unknown>, id: number, doubtful = false) {
+  const what = form === 'intake' ? 'booking' : 'message', check = doubtful ? ' to check' : ''
   const reading = READINGS.find((r) => r === row.reading) // the sender can type anything here, so only our own names are repeated
   const sent = await Promise.all([
-    slack(`New ${what} on TheNyala. <${ADMIN_PAGE}|Open the admin page> to read it.`),
-    mail(`New ${what} on TheNyala${reading ? `: ${reading}` : ''}`, [
+    slack(`New ${what}${check} on TheNyala. <${ADMIN_PAGE}|Open the admin page> to read it${doubtful ? ', under Held' : ''}.`),
+    mail(`New ${what}${check} on TheNyala${reading ? `: ${reading}` : ''}`, [
       `A new ${what} has arrived${reading ? ` for a ${reading}` : ''}.${row.pay_reference ? ' The client gave a payment reference number to check.' : ''}`,
+      ...(doubtful ? ['', 'The website wasn’t sure that a person sent it, so it is under Held. If it is a real client, press “It’s a real client” there.'] : []),
       '', 'Read it and reply on the admin page:', ADMIN_PAGE, '', 'To keep clients’ details private, they are not in this email. Please don’t reply to it.',
     ]),
   ])

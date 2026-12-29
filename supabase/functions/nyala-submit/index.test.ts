@@ -6,14 +6,16 @@ import { readFileSync } from 'node:fs'
 type Handler = (r: Request) => Promise<Response>
 let handler: Handler, pending: Promise<unknown>[] = []
 const calls: { url: string; body: any }[] = []
+let google: (body: any) => Response = () => { throw new Error('reCAPTCHA was asked while it is off') }
 let requirePass = true, answer: (body: any) => any = () => ({ result: 'saved', id: 1, status: 'new' })
 const env: Record<string, string> = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'eyJtest', RESEND_API_KEY: 'k', NYALA_NOTIFY_TO: 'reader@example.com', NYALA_SLACK_WEBHOOK: 'https://hooks.slack.com/services/T/B/x' }
 Object.assign(globalThis, {
   Deno: { env: { get: (k: string) => env[k] }, serve: (h: Handler) => { handler = h } },
   EdgeRuntime: { waitUntil: (p: Promise<unknown>) => pending.push(p) },
   fetch: async (url: string, init: any = {}) => {
-    const body = init.body ? JSON.parse(init.body) : null
+    const body = init.body instanceof URLSearchParams ? Object.fromEntries(init.body) : init.body ? JSON.parse(init.body) : null
     calls.push({ url, body })
+    if (url.includes('siteverify')) return google(body)
     const json = (v: unknown) => new Response(JSON.stringify(v))
     if (url.includes('nyala_guard')) return json([{ require_pass: requirePass }])
     if (url.includes('nyala_save_form')) return json(answer(body))
@@ -97,6 +99,34 @@ test('every field name on the booking page is kept, with its answer', async () =
   const row = saves()[0].body.p_row
   assert.equal(row.pay_reference, '5012883417')
   assert.deepEqual(Object.keys(row.answers).sort(), [...names].filter((n) => !['name', 'email', 'reading', 'pay_reference'].includes(n)).sort()); await settle()
+})
+test('reCAPTCHA: a person goes through, a doubtful form is held and still announced, and trouble on our side holds nobody', async () => {
+  env.NYALA_RECAPTCHA_SECRET = ' s3cret '
+  const good = { success: true, score: 0.9, action: 'contact', hostname: 'thenyala.com' }, says = (v: unknown, status = 200) => () => new Response(JSON.stringify(v), { status })
+  answer = (b) => ({ result: 'saved', id: 9, status: b.p_row.hold ? 'held' : 'new', crowded: false })
+  const send = async (captcha: unknown, g: typeof google, crowded = false) => {
+    calls.length = 0; google = g
+    if (crowded) answer = () => ({ result: 'saved', id: 9, status: 'held', crowded: true })
+    const r = await post({ ...form, captcha, pass: await agedPass() }); await settle()
+    assert.deepEqual([r.status, await r.json()], [200, { ok: true }], 'the sender is never told')
+    return { held: saves()[0].body.p_row.hold === true, mail: calls.find((c) => c.url.includes('resend'))?.body, asked: calls.filter((c) => c.url.includes('siteverify')) }
+  }
+  try {
+    const person = await send('token', says(good))
+    assert.equal(person.held, false); assert.equal(person.mail.subject, 'New message on TheNyala')
+    assert.deepEqual(person.asked[0].body, { secret: 's3cret', response: 'token' }, 'Google gets the token and nothing about the client')
+    assert.equal((await send('token', says({ ...good, score: 0.5 }))).held, false)
+    for (const [why, token, g] of [['a low score', 'token', says({ ...good, score: 0.3 })], ['a used or made-up token', 'token', says({ success: false, 'error-codes': ['timeout-or-duplicate'] })],
+      ['a token made for the other form', 'token', says({ ...good, action: 'intake' })], ['a token from another site', 'token', says({ ...good, hostname: 'evil.example' })]] as const) {
+      const r = await send(token, g); assert.equal(r.held, true, why); assert.match(r.mail.subject, /to check/, why); assert.match(r.mail.text, /Held/, why)
+      assert.ok(!r.mail.text.includes('a@b.co') && !r.mail.text.includes('hi\n'), 'no client details')
+    }
+    for (const none of [undefined, '', 5]) { const r = await send(none, () => { throw new Error('nothing to ask about') }); assert.equal(r.held, true); assert.equal(r.asked.length, 0); assert.ok(r.mail) }
+    for (const [why, g] of [['Google is down', () => { throw new TypeError('no connection') }], ['Google answers with an error', says({}, 500)], ['our secret is wrong', says({ success: false, 'error-codes': ['invalid-input-secret'] })]] as const) {
+      assert.equal((await send('token', g)).held, false, why)
+    }
+    assert.equal((await send('token', says({ ...good, score: 0.1 }), true)).mail, undefined, 'in a flood they are not announced one by one')
+  } finally { delete env.NYALA_RECAPTCHA_SECRET; google = () => { throw new Error('off') }; answer = () => ({ result: 'saved', id: 1, status: 'new' }) }
 })
 test('Slack is told that something arrived, and never who or what', async () => {
   answer = () => ({ result: 'saved', id: 6, status: 'new' }); calls.length = 0

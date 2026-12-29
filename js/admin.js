@@ -19,7 +19,7 @@ const TABS = { // each tab's name, and what it says when empty: for bookings, th
   payments: ['Payments', 'No payments to check. When a client says they’ve paid, their booking shows up here.'],
   replied: ['Replied', 'Nothing here yet. Mark a booking as replied once you’ve written back.', 'Nothing here yet. Mark a message as replied once you’ve written back.'],
   done: ['Done', 'Nothing here yet. Mark a booking as done once the reading is finished.', 'Nothing here yet. Mark a message as done once there’s nothing left to answer.'],
-  held: ['Held', 'Nothing held. If bots flood the forms, anything that looks genuine waits here for you to check.'],
+  held: ['Held', 'Nothing held. A form waits here for you to check when the website isn’t sure a person sent it.'],
   spam: ['Spam', 'No spam.'],
 };
 const MOVES = { // what can be done from each tab, in the order shown
@@ -157,7 +157,7 @@ function draw() {
   if (nav) $(nav).querySelector('[aria-current="true"]').focus();
   const all = (waiting.booking || 0) + (waiting.message || 0);
   document.title = `${all ? `(${all}) ` : ''}${KINDS[view]} — TheNyala`;
-  $('list-about').textContent = 'These came in while the forms were being flooded. Check whether each one is a real client.';
+  $('list-about').textContent = 'The website wasn’t sure that a person sent these. Check whether each one is a real client.';
   $('list-about').hidden = tab !== 'held' || !items.length;
   $('items').replaceChildren(...items.map(i => el('li', {}, el('a', { href: `#${keyOf(i)}`, 'aria-current': String(Boolean(open) && keyOf(open) === keyOf(i)) },
     el('b', {}, i.name), el('time', { dateTime: i.created_at }, brief(i.created_at)), i.reading ? el('span', {}, i.reading) : null,

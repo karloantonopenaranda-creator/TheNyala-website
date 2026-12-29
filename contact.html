@@ -38,8 +38,8 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Anaktoria.woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=20261228-publish">
-<link rel="stylesheet" href="css/site.css?v=20261229-contact">
-<script src="js/site.js?v=20261228-guard"></script>
+<link rel="stylesheet" href="css/site.css?v=20261229-captcha">
+<script src="js/site.js?v=20261229-captcha"></script>
 <link rel="stylesheet" href="css/living-collage.css?v=20261128-living-collage">
 <!-- Activate Living Collage and its paper crossfade. Form content stays visible by default. -->
 <script>document.documentElement.classList.add('has-living-collage');if(new URLSearchParams(location.search).get('full-motion')!=='0')document.documentElement.classList.add('is-motion-demo');try{if(sessionStorage.getItem('nyala-sheet')){sessionStorage.removeItem('nyala-sheet');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
@@ -91,7 +91,7 @@
       <!-- a field people never see or reach: a bot that fills it is turned away quietly by nyala-submit -->
       <label class="trap" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off"></label>
       <p class="form-summary" id="form-summary" role="alert"></p>
-      <p class="form-privacy"><a href="privacy.html">Privacy policy</a></p>
+      <p class="form-privacy">This site is protected by reCAPTCHA. <a href="privacy.html">Privacy policy</a></p>
     </form>
 
     <div class="intake-thanks" id="thanks" hidden tabindex="-1">

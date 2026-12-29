@@ -8,6 +8,10 @@
      before: the thank-you shows but nothing is sent.
      Each form also carries a pass from the function (asked for when the visitor starts on a form): it is what stops
      scripts from sending thousands of forms without ever opening the page.
+   - recaptchaKey: the public half of the Google reCAPTCHA v3 key (2026-12-29); the secret half is only in Supabase. Google's
+     script loads when a visitor starts on a form, not before, and scores how likely it is that they are a person. The
+     function decides what to do with the score. Its floating badge is hidden (css/site.css), which Google allows because
+     the forms say that they are protected by reCAPTCHA: keep that line.
    - metaPixelId: the Meta (Facebook and Instagram) Pixel ID, digits only.
    - googleTagId: the Google tag ID, like G-XXXXXXXXXX (Google Analytics 4, and Google Ads through it).
    The tags load only after the visitor accepts them in the consent bar (css/site.css), as the privacy policy says
@@ -23,6 +27,7 @@
   'use strict';
   const SETTINGS = {
     formEndpoint: 'https://uajmxaptkmtwjrerfjcw.supabase.co/functions/v1/nyala-submit',
+    recaptchaKey: '6LdZzFMuAAAAANru8oHsCzg5AeghT2sOmbJubfJr',
     metaPixelId: '',
     googleTagId: '',
   };
@@ -99,6 +104,23 @@
     return asking;
   }
 
+  // Google's reCAPTCHA: a token for one send, which the function shows to Google for the sender's score. When a blocker or a
+  // bad connection keeps it away, the form goes without one and the assistant checks it by hand.
+  let google = null;
+  function getGoogle() {
+    google = google || new Promise((done, fail) => {
+      const script = document.createElement('script');
+      script.src = `https://www.recaptcha.net/recaptcha/api.js?render=${SETTINGS.recaptchaKey}`; // the address without Google's other cookies
+      script.onload = () => window.grecaptcha.ready(() => done(window.grecaptcha));
+      script.onerror = () => { google = null; script.remove(); fail(new Error('No reCAPTCHA')); };
+      document.head.append(script);
+    });
+    return google;
+  }
+  const captcha = form => SETTINGS.recaptchaKey
+    ? Promise.race([getGoogle().then(g => g.execute(SETTINGS.recaptchaKey, { action: form })), pause(6000).then(() => '')]).catch(() => '')
+    : Promise.resolve('');
+
   // Sends a form, trying again by itself when the service is busy or the pass was refused. A second try with the same pass
   // can't save the form twice. A refusal the visitor can act on carries the function's own words in error.message;
   // anything else (no connection, the service down) has none, and the forms say so plainly.
@@ -111,8 +133,8 @@
       let response = null, said = {};
       try {
         const mine = await getPass();
-        await pause(Math.max(0, 3300 - (Date.now() - mine.at)));
-        response = await ask({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, pass: mine.value, fields: data, source: source() }) });
+        const [token] = await Promise.all([captcha(form), pause(Math.max(0, 3300 - (Date.now() - mine.at)))]);
+        response = await ask({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, pass: mine.value, captcha: token, fields: data, source: source() }) });
       } catch { /* no connection: try again below */ }
       if (response) { try { said = await response.json(); } catch { /* no words */ } }
       if (response && response.ok) { pass = null; return { sent: true, code: said.code }; } // code: a booking's, for its payment page
@@ -130,7 +152,9 @@
     return said;
   }
   document.addEventListener('focusin', e => { // the visitor has started on a form
-    if (SETTINGS.formEndpoint && e.target.closest('#intake, #contact')) getPass().catch(() => {});
+    if (!SETTINGS.formEndpoint || !e.target.closest('#intake, #contact')) return;
+    getPass().catch(() => {});
+    if (SETTINGS.recaptchaKey) getGoogle().catch(() => {});
   });
 
   // ----- the ad and analytics tags, with consent

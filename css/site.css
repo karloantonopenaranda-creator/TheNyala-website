@@ -25,7 +25,8 @@
 
 /* The forms: a line on what happens to the answers, by the send button; and the button while a form is on its way */
 .form-privacy { margin: 14px 0 0; font-family: var(--second-face); font-size: 14px; line-height: 1.45; color: #71594b; }
-.contact-form .form-privacy { text-align: center; } /* clear of the border's lower curls */
+.grecaptcha-badge { visibility: hidden; } /* allowed while the forms say "protected by reCAPTCHA" (js/site.js) */
+.contact-form .form-privacy { text-align: center; text-wrap: balance; } /* clear of the border's lower curls */
 .form-privacy a { color: var(--card-ink); text-decoration: underline; text-decoration-color: rgba(110, 31, 18, .4); text-underline-offset: 3px; }
 .step-send[aria-busy="true"] { opacity: .65; cursor: progress; }
 

@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
     const file = path.join(ROOT, decodeURIComponent(pathname.endsWith('/') ? pathname + 'index.html' : pathname));
     if (!file.startsWith(ROOT + path.sep) || !existsSync(file) || !statSync(file).isFile()) return send(404, 'text/plain', 'Not found');
     // this copy's forms go to this copy's database, never to the live one
-    if (pathname === '/js/site.js') return send(200, TYPES['.js'], readFileSync(file, 'utf8').replace(/formEndpoint: '[^']*'/, "formEndpoint: '/practice/nyala-submit'"));
+    if (pathname === '/js/site.js') return send(200, TYPES['.js'], readFileSync(file, 'utf8').replace(/formEndpoint: '[^']*'/, "formEndpoint: '/practice/nyala-submit'").replace(/recaptchaKey: '[^']*'/, "recaptchaKey: ''"));
     if (pathname === '/js/pay-settings.js') return send(200, TYPES['.js'], readFileSync(file, 'utf8') + SAMPLE);
     const { size } = statSync(file), range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''), from = range ? Number(range[1]) : 0, to = range && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
     if (from > to) return send(416, 'text/plain', '');
