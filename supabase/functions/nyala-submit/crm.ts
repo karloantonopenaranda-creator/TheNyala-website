@@ -5,13 +5,14 @@ import { text } from './guard.ts'
  * so it can be tested on its own (crm.test.ts).
  *
  * Each form becomes a contact (found by email, or made), a card on a board ("pipeline"), and a note with everything the client
- * wrote, attached to both. The boards are made by hand in GHL, and found by name:
+ * wrote, attached to both. A booking's card also has boxes (custom fields) for what the assistant looks for most; this makes
+ * them itself. The boards are made by hand in GHL, and found by name:
  *   Bookings: New, Payments, Held, Replied       Messages: New, Held, Replied       (GHL adds Won and Lost to both)
  * GHL's setting "Allow Multiple Opportunities per Contact" should be on, so a client's second booking gets its own card.
  *
  * Secrets: NYALA_GHL_TOKEN, a Private Integration token of TheNyala's own sub-account, with permission to edit contacts, to
- * view and edit opportunities, and to edit notes; and NYALA_GHL_LOCATION, that sub-account's Location ID. GHL doesn't want the
- * ID sent: it is used to check that the token is TheNyala's before any client's details are.
+ * view and edit opportunities, to edit notes, and to view and edit custom fields; and NYALA_GHL_LOCATION, that sub-account's
+ * Location ID. GHL doesn't want the ID sent: it is used to check that the token is TheNyala's before any client's details are.
  */
 
 const API = 'https://services.leadconnectorhq.com'
@@ -36,7 +37,7 @@ export class Trouble extends Error {
 }
 
 export const pause = { ms: [1_000, 4_000] } // before the second and the third try
-async function call(key: Key, method: string, path: string, body?: unknown): Promise<any> {
+async function call(key: Key, method: string, path: string, body?: unknown, tries = 3): Promise<any> {
   const step = `${method} ${path.split('/')[1]}` // without ids
   for (let i = 0; ; i++) {
     let trouble: Trouble
@@ -52,14 +53,14 @@ async function call(key: Key, method: string, path: string, body?: unknown): Pro
     } catch (e) {
       trouble = new Trouble(step, 0, e instanceof Error ? e.name : 'failed')
     }
-    if (i >= pause.ms.length || (trouble.status !== 0 && trouble.status !== 429 && trouble.status < 500)) throw trouble
+    if (i + 1 >= tries || (trouble.status !== 0 && trouble.status !== 429 && trouble.status < 500)) throw trouble
     await new Promise((r) => setTimeout(r, pause.ms[i]))
   }
 }
 
 interface Board { id: string; name: string; locationId?: string; stages: { id: string; name: string }[] }
 let boards: { of: string; until: number; list: Board[] } | null = null
-export const forgetBoards = () => { boards = null }
+export const forgetBoards = () => { boards = null; boxed = null }
 
 /** Where a card goes. Looked up first, before anything about the client is sent, so a wrong token never gets any of it. */
 async function place(key: Key, kind: Item['kind'], stage: string): Promise<{ pipelineId: string; pipelineStageId: string }> {
@@ -74,6 +75,51 @@ async function place(key: Key, kind: Item['kind'], stage: string): Promise<{ pip
   const found = board.stages.find((s) => is(s.name, stage))
   if (!found) console.error('crm: no stage called', stage)
   return { pipelineId: board.id, pipelineStageId: (found ?? board.stages[0]).id }
+}
+
+// A card's boxes. GHL knows them by key, so their names can be changed there; one that is deleted there is made again.
+const BOXES: Record<string, string> = {
+  reading: 'Reading', tarot_format: 'Tarot format', preferred_date: 'Preferred date', dob: 'Date of birth', birth_time: 'Birth time',
+  birthplace: 'Birthplace', pay_reference: 'Payment reference',
+}
+const boxKey = (k: string) => `website_${k}`
+let boxed: { of: string; until: number } | null = null
+/** Makes the boxes GHL doesn't have yet. A booking must never wait for a box or be lost over one: one try, and trouble is only logged. */
+async function makeBoxes(key: Key): Promise<void> {
+  if (boxed && boxed.of === key.token && boxed.until > Date.now()) return
+  try {
+    const said = await call(key, 'GET', '/custom-fields/?objectKey=opportunity&documentType=FIELD&includeStandards=false&limit=1000', undefined, 1)
+    const there = new Set((Array.isArray(said.customFields) ? said.customFields : []).map((f: { fieldKey?: string }) => f.fieldKey))
+    const missing = Object.keys(BOXES).filter((k) => !there.has(`opportunity.${boxKey(k)}`))
+    if (missing.length) {
+      const folder = await call(key, 'POST', '/custom-fields/', { objectKey: 'opportunity', documentType: 'FOLDER', name: 'TheNyala booking' }, 1) // or the one there is
+      for (const k of missing) {
+        const box = { objectKey: 'opportunity', name: BOXES[k], fieldKey: `opportunity.${boxKey(k)}`, dataType: 'TEXT', parentId: folder.id }
+        await call(key, 'POST', '/custom-fields/', box, 1).catch((e) => { if (e.status !== 409) throw e }) // 409: made by another form just now
+      }
+    }
+    boxed = { of: key.token, until: Date.now() + 5 * 60_000 }
+  } catch (e) { console.error('crm: no boxes', e instanceof Trouble ? e.message : 'failed') }
+}
+/** What goes in the boxes, as text: a date box could show a birthday a day off, by GHL's time zone. */
+function boxesOf(item: Item, blank?: string): { key: string; fieldValue: string }[] {
+  if (item.kind !== 'booking') return []
+  const given: Record<string, unknown> = { ...item.answers, reading: item.reading, pay_reference: item.pay_reference }
+  return Object.keys(BOXES).flatMap((k) => {
+    const value = given[k] ? text(pretty(k, String(given[k])), 255) : blank
+    return value ? [{ key: boxKey(k), fieldValue: value }] : []
+  })
+}
+/** Makes or changes a card, with its boxes; without them if GHL refuses it so. */
+async function saveCard(key: Key, method: 'POST' | 'PUT', path: string, card: Record<string, unknown>, customFields: { key: string; fieldValue: string }[]): Promise<any> {
+  if (customFields.length) {
+    await makeBoxes(key)
+    try { return await call(key, method, path, { ...card, customFields }) } catch (e) {
+      if (!(e instanceof Trouble) || (e.status !== 400 && e.status !== 422) || e.code === 'OPPORTUNITY_NO_DUPLICATE') throw e
+      console.error('crm: card refused with its boxes', e.message)
+    }
+  }
+  return await call(key, method, path, card)
 }
 
 /** Copies a form, writing in p each part that is done, so that a second try goes on from there. Throws Trouble when it can't finish. */
@@ -93,11 +139,12 @@ export async function copyToCrm(key: Key, item: Item, p: Progress): Promise<void
     const format = item.answers?.tarot_format
     const name = text(item.kind === 'booking' ? `${item.name}: ${item.reading}${format ? ` (${format})` : ''}` : item.name, 255)
     try {
-      const said = await call(key, 'POST', '/opportunities/', { ...spot, name, status: 'open', contactId: p.contact, source: 'TheNyala website' })
+      const said = await saveCard(key, 'POST', '/opportunities/', { ...spot, name, status: 'open', contactId: p.contact, source: 'TheNyala website' }, boxesOf(item))
       p.card = String(said.opportunity.id)
     } catch (e) { // one card a client, when GHL's setting is off: the card they have comes back to the front
       if (!(e instanceof Trouble && e.code === 'OPPORTUNITY_NO_DUPLICATE' && e.existing)) throw e
-      if (!held) await call(key, 'PUT', `/opportunities/${e.existing}`, { ...spot, name, status: 'open' })
+      // every box is filled, so that none keeps an answer from the booking before
+      if (!held) await saveCard(key, 'PUT', `/opportunities/${e.existing}`, { ...spot, name, status: 'open' }, boxesOf(item, 'Not in this booking'))
       p.card = e.existing
     }
   }
@@ -106,7 +153,8 @@ export async function copyToCrm(key: Key, item: Item, p: Progress): Promise<void
 
 /** The payment page's "I've paid", for a booking already in GHL. */
 export async function paidInCrm(key: Key, p: Progress, reference: string): Promise<void> {
-  await call(key, 'PUT', `/opportunities/${p.card}`, { ...await place(key, 'booking', 'Payments'), status: 'open' })
+  const spot = await place(key, 'booking', 'Payments')
+  await saveCard(key, 'PUT', `/opportunities/${p.card}`, { ...spot, status: 'open' }, [{ key: boxKey('pay_reference'), fieldValue: reference }])
   await note(key, p, 'Payment to check', [part('Payment', toCheck(reference))])
 }
 

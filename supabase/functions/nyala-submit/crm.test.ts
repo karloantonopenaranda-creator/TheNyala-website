@@ -132,6 +132,61 @@ test('“I’ve paid” on the payment page moves the card to Payments and adds 
   assert.equal((await call('POST', { form: 'payment', code, reference: 'GC 7788 9900' })).status, 200); await local.settle()
   assert.equal(ghl.stageOf(ghl.cards[0]), 'Payments'); assert.equal(ghl.notes.length, 2); assert.match(ghl.notes[1].body, /GC77889900/)
 })
+const CHART = { ...BOOKING, reading: 'Birth Chart + Tarot Reading', tarot_format: '', dob: '1994-08-03', birth_time: '00:05', birthplace: 'Cebu City, Philippines', pay_reference: 'GC 1234 5678' }
+/** A card's boxes as the assistant sees them, whichever way this computer writes "Saturday, 9 January". */
+const boxes = (card: any) => Object.fromEntries(Object.entries(ghl.boxesOf(card)).map(([k, v]) => [k, String(v).replace('Saturday,', 'Saturday')])) as any
+const madeBoxes = () => ghl.calls.filter((c: any) => c.path === '/custom-fields/' && c.method === 'POST').length
+test('a booking fills the boxes on its card, which are made the first time and never twice', async () => {
+  await send('intake', BOOKING)
+  assert.deepEqual(boxes(ghl.cards[0]), { Reading: 'Digital Tarot Reading', 'Tarot format': 'One question', 'Preferred date': 'Saturday 9 January 2027' })
+  assert.deepEqual(ghl.fields.map((f: any) => f.name), ['Reading', 'Tarot format', 'Preferred date', 'Date of birth', 'Birth time', 'Birthplace', 'Payment reference'])
+  assert.deepEqual(ghl.folders.map((f: any) => f.name), ['TheNyala booking']); assert.equal(madeBoxes(), 8)
+  ghl.fields[4].name = 'Time of birth' // the assistant may rename one
+  forgetBoards(); await send('intake', CHART)
+  assert.deepEqual(boxes(ghl.cards[1]), { Reading: 'Birth Chart + Tarot Reading', 'Preferred date': 'Saturday 9 January 2027', 'Date of birth': '3 August 1994', 'Time of birth': '12:05 am (00:05)', Birthplace: 'Cebu City, Philippines', 'Payment reference': 'GC12345678' })
+  assert.equal(madeBoxes(), 8); assert.equal(boxes(ghl.cards[0]).Reading, 'Digital Tarot Reading', 'the first booking keeps its own')
+  assert.match(ghl.notes[1].body, /Cebu City, Philippines/, 'the note still has everything'); assert.equal(logged.length, 0)
+})
+test('a message has no boxes and makes none, on a new card or one used again', async () => {
+  ghl.several = false
+  await send('contact', MESSAGE); await send('contact', { ...MESSAGE, message: 'And for my brother?' })
+  assert.equal(ghl.cards.length, 1); assert.equal(ghl.notes.length, 2)
+  assert.ok(!ghl.calls.some((c: any) => c.path === '/custom-fields/' || c.body?.customFields))
+})
+test('when a client’s one card is used again, no box keeps an answer from the booking before', async () => {
+  ghl.several = false
+  await send('intake', CHART); await send('intake', BOOKING)
+  const none = 'Not in this booking'
+  assert.equal(ghl.cards.length, 1)
+  assert.deepEqual(boxes(ghl.cards[0]), { Reading: 'Digital Tarot Reading', 'Tarot format': 'One question', 'Preferred date': 'Saturday 9 January 2027', 'Date of birth': none, 'Birth time': none, Birthplace: none, 'Payment reference': none })
+})
+test('“I’ve paid” fills the payment box and leaves the others', async () => {
+  const { code } = await send('intake', BOOKING)
+  await call('POST', { form: 'payment', code, reference: 'GC 7788 9900' }); await local.settle()
+  assert.deepEqual(boxes(ghl.cards[0]), { Reading: 'Digital Tarot Reading', 'Tarot format': 'One question', 'Preferred date': 'Saturday 9 January 2027', 'Payment reference': 'GC77889900' })
+})
+test('boxes that can’t be made cost nothing but the boxes', async () => {
+  ghl.fail = (_m: string, p: string) => p === '/custom-fields/' ? 403 : null
+  await send('intake', BOOKING)
+  assert.deepEqual([ghl.cards.length, ghl.notes.length], [1, 1]); assert.ok((await one('select crm from public.nyala_intakes')).crm.done)
+  assert.doesNotMatch(mails[0].text, /GoHighLevel/); assert.match(logged.join(), /boxes.*403/)
+  ghl.fail = (_m: string, p: string) => p === '/custom-fields/' ? 'down' : null; ghl.calls = []
+  await send('intake', BOOKING); assert.equal(ghl.cards.length, 2); assert.equal(ghl.calls.filter((c: any) => c.path === '/custom-fields/').length, 1, 'the booking doesn’t wait for more tries')
+  ghl.fail = null; await send('intake', BOOKING); assert.equal(boxes(ghl.cards[2]).Reading, 'Digital Tarot Reading', 'made as soon as they can be')
+})
+test('a card refused because of its boxes is sent again without them, new or used again', async () => {
+  ghl.several = false
+  ghl.fail = (_m: string, _p: string, body: any) => body?.customFields ? 422 : null
+  await send('intake', BOOKING); assert.equal(ghl.cards.length, 1); assert.equal(ghl.stageOf(ghl.cards[0]), 'New'); assert.equal(ghl.notes.length, 1)
+  await send('intake', { ...BOOKING, pay_reference: '12345678' }); assert.equal(ghl.cards.length, 1); assert.equal(ghl.stageOf(ghl.cards[0]), 'Payments'); assert.equal(ghl.notes.length, 2)
+  assert.ok(logged.every((l) => !/marisol|vega|begin/i.test(l)), 'the log never names anyone')
+})
+test('a box that someone else made in the same moment is used, and the rest are still made', async () => {
+  let taken = true
+  ghl.fail = (m: string, p: string, body: any) => taken && m === 'POST' && p === '/custom-fields/' && body.fieldKey?.endsWith('tarot_format') ? (taken = false, 409) : null
+  await send('intake', BOOKING)
+  assert.equal(ghl.fields.length, 6); assert.equal(boxes(ghl.cards[0])['Preferred date'], 'Saturday 9 January 2027'); assert.equal(logged.length, 0)
+})
 test('the longest form fits in one note, and every field of the booking page has its label', () => {
   const names = [...readFileSync(new URL('../../../book.html', import.meta.url), 'utf8').matchAll(/(?:data-)?name="([a-z][a-z0-9_]*)"/g)].map((m) => m[1])
   const others = ['name', 'email', 'reading', 'company', 'pay_reference', 'viewport', 'description', 'robots']
