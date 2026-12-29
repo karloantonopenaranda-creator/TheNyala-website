@@ -120,7 +120,8 @@ async function signedIn(body: Record<string, unknown>, session: string): Promise
     case 'list': {
       const status = ['new', 'payments', 'replied', 'done', 'held', 'spam'].includes(String(body.status)) ? body.status : 'new'
       const before = typeof body.before === 'string' && !Number.isNaN(Date.parse(body.before)) ? body.before : null
-      return await rpc('nyala_admin_list', { p_token: session, p_status: status, p_before: before, p_quiet: body.quiet === true })
+      const only = body.kind === 'booking' || body.kind === 'message' ? body.kind : null // null: both together
+      return await rpc('nyala_admin_list', { p_token: session, p_status: status, p_before: before, p_quiet: body.quiet === true, p_kind: only })
     }
     case 'item': return await rpc('nyala_admin_item', { p_token: session, p_kind: kind, p_id: id })
     case 'mark': return await rpc('nyala_admin_mark', { p_token: session, p_kind: kind, p_id: id, p_status: String(body.status) })

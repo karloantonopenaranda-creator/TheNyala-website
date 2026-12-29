@@ -13,11 +13,12 @@ const el = (tag, props = {}, ...inside) => {
   return node;
 };
 
-const TABS = {
-  new: ['New', 'Nothing waiting. New bookings and messages show up here by themselves.'],
+const KINDS = { booking: 'Bookings', message: 'Messages' }; // the booking form's and Contact us's, listed apart
+const TABS = { // each tab's name, and what it says when empty: for bookings, then for messages where that differs
+  new: ['New', 'Nothing waiting. New bookings show up here by themselves.', 'Nothing waiting. New messages from Contact us show up here by themselves.'],
   payments: ['Payments', 'No payments to check. When a client says they’ve paid, their booking shows up here.'],
-  replied: ['Replied', 'Nothing here yet. Mark a booking as replied once you’ve written back.'],
-  done: ['Done', 'Nothing here yet. Mark a booking as done once the reading is finished.'],
+  replied: ['Replied', 'Nothing here yet. Mark a booking as replied once you’ve written back.', 'Nothing here yet. Mark a message as replied once you’ve written back.'],
+  done: ['Done', 'Nothing here yet. Mark a booking as done once the reading is finished.', 'Nothing here yet. Mark a message as done once there’s nothing left to answer.'],
   held: ['Held', 'Nothing held. If bots flood the forms, anything that looks genuine waits here for you to check.'],
   spam: ['Spam', 'No spam.'],
 };
@@ -64,7 +65,7 @@ function show(id) {
 const front = id => { show(id); $(id).querySelector('h1').focus({ preventScroll: true }); };
 function signedOut(note) { // leaves nothing of a client's on the page
   keep(null);
-  $('items').replaceChildren(); $('reader').replaceChildren(); $('tabs').replaceChildren(); open = null; items = []; document.title = 'Sign in — TheNyala';
+  for (const part of ['items', 'reader', 'tabs', 'kinds']) $(part).replaceChildren(); open = null; items = []; document.title = 'Sign in — TheNyala';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   $('login-note').textContent = note || ''; $('login-note').hidden = !note;
   front('login');
@@ -124,7 +125,7 @@ $('to-login').addEventListener('click', () => front('login'));
 $('logout').addEventListener('click', async () => { try { await ask('logout'); } catch { /* the code is forgotten here either way */ } signedOut('You’ve signed out.'); });
 
 // ----- the desk
-let tab = 'new', items = [], more = false, counts = {}, open = null; // open: the booking or message being read
+let view = 'booking', tab = 'new', items = [], more = false, counts = {}, waiting = {}, open = null; // view: which of KINDS is listed; open: the one being read
 const keyOf = i => `${i.kind}-${i.id}`;
 const DAY = { day: 'numeric', month: 'long', year: 'numeric' }, TIME = { hour: 'numeric', minute: '2-digit' };
 const long = iso => { const d = new Date(iso); return `${d.toLocaleDateString('en-GB', { weekday: 'long', ...DAY })}, ${d.toLocaleTimeString('en-US', TIME).toLowerCase()}`; };
@@ -136,34 +137,43 @@ const brief = iso => {
 const problem = message => { $('desk-problem').textContent = message || ''; $('desk-problem').hidden = !message; };
 
 async function load({ older = false, quiet = false } = {}) {
-  const wanted = tab;
-  const r = await ask('list', { status: wanted, before: older && items.length ? items.at(-1).created_at : null, quiet });
-  if (wanted !== tab) return; // another tab was chosen while this was on its way
+  const wanted = tab, kind = view;
+  const r = await ask('list', { kind, status: wanted, before: older && items.length ? items.at(-1).created_at : null, quiet });
+  if (wanted !== tab || kind !== view) return; // another tab was chosen while this was on its way
   if (quiet && items.length > 50) { // older ones are showing: leave them, and add only what is new on top
     const known = new Set(items.map(keyOf)); items = [...r.items.filter(i => !known.has(keyOf(i)) && i.created_at > items[0].created_at), ...items];
   } else { items = older ? [...items, ...r.items] : r.items; more = r.more; }
-  counts = r.counts; $('who-name').textContent = r.me.name; problem('');
+  counts = r.counts; waiting = r.waiting; $('who-name').textContent = r.me.name; problem('');
   draw();
 }
 function draw() {
   const focused = document.activeElement?.closest?.('#items a')?.getAttribute('href');
-  const tabs = Object.entries(TABS).filter(([key]) => key !== 'payments' || PAY.methods.length || counts.payments || tab === key);
-  $('tabs').replaceChildren(...tabs.map(([key, [name]]) => {
-    const n = counts[key] || 0, waiting = n > 0 && ['new', 'payments', 'held'].includes(key);
-    return el('button', { type: 'button', 'aria-current': String(key === tab), onclick: () => pick(key) }, name, n ? el('span', { className: waiting ? 'n waiting' : 'n' }, String(n)) : null);
-  }));
-  document.title = `${counts.new ? `(${counts.new}) ` : ''}Bookings — TheNyala`;
+  const nav = ['kinds', 'tabs'].find(id => $(id).contains(document.activeElement)); // the buttons are made anew: keep the keyboard where it was
+  const choice = (name, current, n, waits, onclick) => el('button', { type: 'button', 'aria-current': String(current), onclick }, name, n ? el('span', { className: waits ? 'n waiting' : 'n' }, String(n)) : null);
+  $('kinds').replaceChildren(...Object.entries(KINDS).map(([key, name]) => choice(name, key === view, waiting[key], true, () => pick('new', key))));
+  $('tabs').replaceChildren(...Object.entries(TABS)
+    .filter(([key]) => key !== 'payments' || (view === 'booking' && (PAY.methods.length || counts.payments || tab === key)))
+    .map(([key, [name]]) => choice(name, key === tab, counts[key], ['new', 'payments', 'held'].includes(key), () => pick(key))));
+  if (nav) $(nav).querySelector('[aria-current="true"]').focus();
+  const all = (waiting.booking || 0) + (waiting.message || 0);
+  document.title = `${all ? `(${all}) ` : ''}${KINDS[view]} — TheNyala`;
   $('list-about').textContent = 'These came in while the forms were being flooded. Check whether each one is a real client.';
   $('list-about').hidden = tab !== 'held' || !items.length;
   $('items').replaceChildren(...items.map(i => el('li', {}, el('a', { href: `#${keyOf(i)}`, 'aria-current': String(Boolean(open) && keyOf(open) === keyOf(i)) },
-    el('b', {}, i.name), el('time', { dateTime: i.created_at }, brief(i.created_at)), el('span', {}, i.reading || 'Message'),
+    el('b', {}, i.name), el('time', { dateTime: i.created_at }, brief(i.created_at)), i.reading ? el('span', {}, i.reading) : null,
     i.pay_state === 'sent' ? el('span', { className: 'pay-tag' }, 'Payment to check') : i.pay_state === 'paid' ? el('span', { className: 'pay-tag' }, 'Paid') : null))));
   if (focused) $('items').querySelector(`a[href="${focused}"]`)?.focus();
-  $('empty').textContent = TABS[tab][1]; $('empty').hidden = items.length > 0; $('more').hidden = !more;
+  $('empty').textContent = TABS[tab][view === 'message' ? 2 : 1] || TABS[tab][1]; $('empty').hidden = items.length > 0; $('more').hidden = !more;
 }
-async function pick(key) {
+function turnTo(kind) { // from bookings to messages or back: the other list starts at New, with nothing of this one left
+  view = kind; tab = 'new'; items = []; more = false; counts = {};
+}
+async function pick(key, kind = view) {
+  if (kind !== view) {
+    turnTo(kind); open = null; drawReader();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
   tab = key; items = []; more = false; draw(); $('empty').hidden = true;
-  $('tabs').querySelector('[aria-current="true"]').focus();
   try { await load(); } catch (err) { if (err.status !== 401) problem(err.message); }
 }
 $('more').addEventListener('click', () => load({ older: true }).catch(err => { if (err.status !== 401) problem(err.message); }));
@@ -221,7 +231,7 @@ async function markPay(state, button) {
 
 function drawReader() {
   $('desk').classList.toggle('is-open', Boolean(open));
-  if (!open) { $('reader').replaceChildren(el('p', { className: 'blank' }, 'Choose a booking or message to read it.')); return; }
+  if (!open) { $('reader').replaceChildren(el('p', { className: 'blank' }, `Choose a ${view} to read it.`)); return; }
   const answers = answersOf(open);
   $('reader').replaceChildren(
     el('button', { type: 'button', className: 'plain back', onclick: () => { location.hash = ''; } }, 'Back to the list'),
@@ -255,6 +265,10 @@ async function follow() { // the address says which one is open, so the phone's 
     const { item } = await ask('item', { kind, id: Number(id) });
     if (location.hash !== `#${kind}-${id}`) return;
     if (!item) { problem('That one is no longer there.'); location.hash = ''; return; }
+    if (kind !== view) { // opened by its address while the other list was showing
+      turnTo(kind); await load();
+      if (location.hash !== `#${kind}-${id}`) return;
+    }
     open = item; problem(''); drawReader(); draw(); $('reader').querySelector('h2').focus({ preventScroll: true });
     if (matchMedia('(max-width: 820px)').matches) scrollTo(0, 0);
   } catch (err) { if (err.status !== 401) problem(err.message); }

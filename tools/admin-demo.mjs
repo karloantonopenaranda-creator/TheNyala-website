@@ -56,7 +56,7 @@ code{font:600 18px ui-monospace,Consolas,monospace;background:#fffdf7;padding:2p
 <h2>Look around first</h2><p><a href="/admin.html" target="_blank">Open the sign-in page</a> and use these:</p>
 <dl><dt>Email</dt><dd><code>${PRACTICE.email}</code></dd><dt>Password</dt><dd><code>${PRACTICE.password}</code></dd><dt>Code</dt><dd><code id="c">······</code> <span id="s"></span></dd></dl>
 <h2>Try the assistant’s first visit</h2><p><a href="/practice/setup" target="_blank">Open a setup link</a> to choose a password and add it to your phone. Each press makes a new link and cancels the one before.</p>
-<h2>Send yourself a booking</h2><p><a href="/book.html" target="_blank">Fill in the booking form</a> or <a href="/contact.html" target="_blank">write a message</a>. It appears under New within a minute.</p>
+<h2>Send yourself a booking</h2><p><a href="/book.html" target="_blank">Fill in the booking form</a> or <a href="/contact.html" target="_blank">write a message</a>. A booking appears under Bookings and a message under Messages, within a minute.</p>
 <h2>Try a payment</h2><p>At the last step of the booking form, type any number as the reference, then send. The booking shows under Payments on the admin page. The prices and QR pictures here are samples.</p>
 <script>const t=async()=>{const r=await(await fetch('/practice/code')).json();c.textContent=r.code;s.textContent='changes in '+r.left+' s'};t();setInterval(t,1000)</script>`;
 

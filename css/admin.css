@@ -50,13 +50,22 @@
 
 /* the desk: what to look at, the list, and the one that is open */
 .desk { max-width: 1240px; margin: 0 auto; padding: 4px var(--edge) 64px; }
+.kinds { display: flex; width: fit-content; margin-bottom: 12px; }
+.kinds button { min-height: 48px; padding: 0 22px; font: inherit; font-size: 18px; font-weight: 500; color: var(--card-ink); background: none; border: 1px solid var(--card-ink); cursor: pointer; }
+.kinds button:first-child { border-radius: 3px 0 0 3px; }
+.kinds button + button { border-left: 0; border-radius: 0 3px 3px 0; }
+.kinds button:hover { background: rgba(110, 31, 18, .07); }
+.kinds button[aria-current="true"] { color: var(--moon); background: var(--card-ink); }
+.kinds button:focus-visible { position: relative; z-index: 1; }
 .tabs { display: flex; gap: 4px 6px; margin-bottom: 18px; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
 .tabs button { flex: none; min-height: 46px; padding: 0 14px; font: inherit; color: var(--sepia); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
 .tabs button:hover { color: var(--night); }
 .tabs button:focus-visible { outline-offset: -3px; }
 .tabs [aria-current="true"] { color: var(--night); font-weight: 500; border-bottom-color: var(--card-ink); }
-.tabs .n { margin-left: 5px; font-variant-numeric: tabular-nums; }
-.tabs .n.waiting { display: inline-block; min-width: 24px; padding: 0 7px; text-align: center; font-size: 15px; font-weight: 500; color: var(--moon); background: var(--card-ink); border-radius: 12px; }
+.kinds .n, .tabs .n { margin-left: 5px; font-variant-numeric: tabular-nums; }
+.kinds .n, .tabs .n.waiting { display: inline-block; min-width: 24px; padding: 0 7px; text-align: center; font-size: 15px; font-weight: 500; color: var(--moon); background: var(--card-ink); border-radius: 12px; }
+.kinds .n { margin-left: 9px; }
+.kinds [aria-current="true"] .n { color: var(--card-ink); background: var(--moon); }
 .desk-problem { margin-bottom: 14px; padding: 12px 16px; color: #7d1b13; background: #f7e0d6; border-radius: 3px; }
 .panes { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 28px; align-items: start; }
 .list-about { margin-bottom: 12px; color: var(--sepia); }
@@ -84,7 +93,9 @@
 @media (max-width: 820px) { /* one at a time: the list, or the one that is open */
   .panes { display: block; }
   .desk.is-open .list, .desk:not(.is-open) .reader { display: none; }
-  .desk.is-open .tabs { display: none; }
+  .desk.is-open :is(.kinds, .tabs) { display: none; }
+  .kinds { width: auto; }
+  .kinds button { flex: 1; padding: 0 10px; }
   .reader { padding-top: 20px; }
   .reader .back { display: inline-block; }
   .acts > * { flex: 1 1 calc(50% - 10px); padding: 0 10px; }
@@ -95,7 +106,8 @@
   .tabs .n:not(.waiting) { display: none; }
   .tabs:has(button:nth-child(6)) { display: grid; grid-template-columns: repeat(3, 1fr); } /* with Payments: two rows */
 }
-@media print { .admin-top, .tabs, .list, .acts, .reader .back, .reader .plain { display: none !important; } .panes { display: block; } .reader { border: 0; background: none; } }
+@media (max-width: 480px) { .tabs { display: grid; grid-template-columns: repeat(3, 1fr); } } /* two rows for both lists, so none runs off the edge */
+@media print { .admin-top, .kinds, .tabs, .list, .acts, .reader .back, .reader .plain { display: none !important; } .panes { display: block; } .reader { border: 0; background: none; } }
 
 /* a booking's payment */
 .pay-tag { font-weight: 500; color: var(--card-ink) !important; }

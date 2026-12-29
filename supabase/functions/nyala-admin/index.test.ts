@@ -87,6 +87,24 @@ test('reading, marking, and the held and spam tabs', async () => {
   const held = (await ask({ action: 'list', status: 'held' }, s)).items[0]
   assert.equal((await ask({ action: 'item', kind: 'message', id: held.id }, s)).item.message, 'Hello')
 })
+test('bookings and messages are listed and counted apart, and together when no kind is asked for', async () => {
+  const { session } = await join('kinds@example.com', 'Kinds'), s = { session }
+  const add = async (table: string, extra = '', values = '') => (await one(`insert into public.${table} (name, email, status${extra}) values ('Kind', 'k@example.com', 'done'${values}) returning id`, [])).id
+  const booking = await add('nyala_intakes', ', reading, pay_state', ", 'Birth Chart Reading', 'sent'"), message = await add('nyala_messages', ', message', ", 'Hi'")
+  const both = await ask({ action: 'list', status: 'done' }, s), odd = await ask({ action: 'list', status: 'done', kind: "x' or 1=1" }, s)
+  const b = await ask({ action: 'list', status: 'done', kind: 'booking' }, s), m = await ask({ action: 'list', status: 'done', kind: 'message' }, s)
+  assert.ok(b.items.length && b.items.every((i: any) => i.kind === 'booking') && b.items.some((i: any) => i.id === booking))
+  assert.ok(m.items.length && m.items.every((i: any) => i.kind === 'message') && m.items.some((i: any) => i.id === message))
+  assert.equal(b.items.length + m.items.length, both.items.length); assert.deepEqual(odd.items, both.items)
+  assert.equal(b.counts.done + m.counts.done, both.counts.done)
+  assert.equal(b.counts.payments, both.counts.payments); assert.equal(m.counts.payments, undefined)
+  // waiting: new, held or a payment to check, the same whichever list is open
+  const count = async (q: string) => Number((await one(q, [])).n)
+  assert.deepEqual(b.waiting, { booking: await count("select count(*) n from public.nyala_intakes where status in ('new', 'held') or (pay_state = 'sent' and status <> 'spam')"),
+    message: await count("select count(*) n from public.nyala_messages where status in ('new', 'held')") })
+  assert.deepEqual(m.waiting, b.waiting)
+  await local.db.query('delete from public.nyala_intakes where id = $1', [booking]); await local.db.query('delete from public.nyala_messages where id = $1', [message])
+})
 test('older ones come fifty at a time, none twice and none missed', async () => {
   const { session } = await join('page@example.com', 'Pager')
   await local.db.query(`insert into public.nyala_messages (name, email, message, status, created_at) select 'P' || n, 'p@example.com', 'x', 'done', now() - n * interval '1 minute' from generate_series(1, 120) n`)
