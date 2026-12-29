@@ -1,10 +1,12 @@
 import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass, readBody, Recent, text } from './guard.ts'
+import { copyToCrm, type Item, type Key, paidInCrm, type Progress, Trouble } from './crm.ts'
 
 /**
  * nyala-submit: receives TheNyala website's two forms (the reading intake on book.html and the message on
- * contact.html), saves each in TheNyala's private tables (public.nyala_intakes / public.nyala_messages) and tells the
- * reader's side that something arrived, by Slack, by email, or both: whichever has its secrets set. It also answers the
- * payment page (pay.html): what a booking's code is for, and "I've paid" with a receipt's reference number.
+ * contact.html), saves each in TheNyala's private tables (public.nyala_intakes / public.nyala_messages), copies it to
+ * GoHighLevel, where the reader's assistant works (crm.ts), and tells the reader's side that something arrived, by Slack, by
+ * email, or both: whichever has its secrets set. It also answers the payment page (pay.html): what a booking's code is for,
+ * and "I've paid" with a receipt's reference number.
  *
  * The website never holds a Supabase key: it only knows this function's address, and the function uses the service
  * key, which never leaves Supabase. Keep it that way: send any new backend need through a function like this one.
@@ -28,6 +30,7 @@ import { channelOf, checkPass, cleanSource, connectionCode, isObject, issuePass,
  *   NYALA_NOTIFY_FROM   the sender, e.g. "TheNyala <bookings@mail.thenyala.com>", the domain verified in Resend;
  *                       defaults to Resend's test sender, which can only email the Resend account's own address.
  *   NYALA_RECAPTCHA_SECRET  the secret half of the reCAPTCHA v3 key in js/site.js. Until it is set, Google is not asked.
+ *   NYALA_GHL_TOKEN, NYALA_GHL_LOCATION  for the copy in GoHighLevel, see crm.ts. Until both are set, nothing is copied.
  *   NYALA_ORIGINS       optional extra allowed origins, comma separated.
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEYS  provided by Supabase.
  */
@@ -66,6 +69,7 @@ Deno.serve(async (req) => {
   const client = await connectionCode(KEY, (req.headers.get('cf-connecting-ip') ?? '').trim())
   if (client && minute.hit(client) > PER_MINUTE) return no(429, SLOW_DOWN, 'too_fast')
   if (!ORIGINS.has(origin)) return no(403, 'This form can only be sent from TheNyala website.', 'wrong_site')
+  EdgeRuntime.waitUntil(catchUp())
   if (req.method === 'GET') return reply({ pass: await issuePass(KEY) }, 200, { ...cors, 'Cache-Control': 'no-store' })
   if (req.method !== 'POST') return no(405, 'POST only')
 
@@ -118,8 +122,8 @@ Deno.serve(async (req) => {
     if (client && saved.reason === 'connection_limit') refused.hit(client)
     return no(429, SLOW_DOWN)
   }
-  // the notices go after the answer: the visitor's form is already safe, and a failure is only logged
-  if (saved.result === 'saved' && (saved.status === 'new' || (doubtful && saved.crowded === false))) EdgeRuntime.waitUntil(notify(form, row, saved.id, doubtful))
+  // the copy and the notices go after the answer: the visitor's form is already safe, and a failure is only logged
+  if (saved.result === 'saved' && (saved.status === 'new' || (doubtful && saved.crowded === false))) EdgeRuntime.waitUntil(passOn(form, row, saved, doubtful))
   return reply({ ok: true, ...(saved.code ? { code: saved.code } : {}) }, 200, cors) // the code opens the booking's payment page
 })
 
@@ -141,6 +145,7 @@ async function payment(body: Record<string, unknown>, no: (status: number, error
   if (!said.found) return no(404, NO_BOOKING, 'pay_code')
   if (said.first) {
     EdgeRuntime.waitUntil(Promise.all([
+      paidCopy(code, given!),
       slack(`A client says they’ve paid for a reading. <${ADMIN_PAGE}|Open the admin page> and check it under Payments.`),
       mail('A payment to check on TheNyala', ['A client says they’ve paid for a reading. Check it under Payments on the admin page:', ADMIN_PAGE]),
     ]))
@@ -205,15 +210,71 @@ function note(reason: string) {
   })())
 }
 
+/** Copies a new form to GoHighLevel and sends the notices, which say so if the copy isn't there yet. They wait for it 20 seconds at most. */
+async function passOn(form: 'intake' | 'contact', row: Record<string, unknown>, saved: Saved, doubtful: boolean) {
+  const key = crmKey()
+  if (!key) return await notify(form, row, saved.id, doubtful)
+  const item = { ...row, kind: form === 'intake' ? 'booking' : 'message', id: saved.id, status: saved.status, pay_code: saved.code } as unknown as Item
+  const copying = copy(key, item)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const copied = await Promise.race([copying, new Promise<boolean>((r) => { timer = setTimeout(() => r(false), 20_000) })])
+  clearTimeout(timer)
+  await notify(form, row, saved.id, doubtful, !copied)
+  await copying
+}
+
+function crmKey(): Key | null {
+  const token = Deno.env.get('NYALA_GHL_TOKEN')?.trim(), location = Deno.env.get('NYALA_GHL_LOCATION')?.trim()
+  return token && location ? { token, location } : null
+}
+
+/** One form's copy. It is written down as begun before the first step, so that one cut short is tried again by catchUp. */
+async function copy(key: Key, item: Item): Promise<boolean> {
+  const p: Progress = { ...item.crm, at: new Date().toISOString() }
+  const keep = () => rpc('nyala_crm_keep', { p_kind: item.kind, p_id: item.id, p_crm: p })
+  await keep()
+  try {
+    await copyToCrm(key, item, p)
+    p.done = new Date().toISOString()
+  } catch (e) {
+    console.error('crm failed', item.kind, item.id, e instanceof Trouble ? e.message : e instanceof Error ? e.name : 'failed') // never what was sent
+  }
+  await keep()
+  return Boolean(p.done)
+}
+
+/** Tries again the copies that weren't finished. Looked for when someone uses the site, at most once in ten minutes. */
+let nextLook = 0
+async function catchUp() {
+  const key = Date.now() > nextLook ? crmKey() : null
+  if (!key) return
+  nextLook = Date.now() + 10 * 60_000
+  for (const item of await rpc<Item[]>('nyala_crm_waiting', {}) ?? []) await copy(key, item)
+}
+
+/** "I've paid", on a booking whose copy is finished. One that isn't gets its reference number when it is tried again. */
+async function paidCopy(code: string, reference: string) {
+  const key = crmKey()
+  if (!key) return
+  try {
+    const res = await db(`nyala_intakes?pay_code=eq.${code}&select=crm`)
+    const crm: Progress | null = res.ok ? (await res.json())[0]?.crm : null
+    if (crm?.done) await paidInCrm(key, crm, reference)
+  } catch (e) {
+    console.error('crm failed', 'payment', e instanceof Trouble ? e.message : e instanceof Error ? e.name : 'failed')
+  }
+}
+
 /** Says that something arrived, and nothing about the client: what they wrote is read on the admin page. */
-async function notify(form: 'intake' | 'contact', row: Record<string, unknown>, id: number, doubtful = false) {
+async function notify(form: 'intake' | 'contact', row: Record<string, unknown>, id: number, doubtful = false, notCopied = false) {
   const what = form === 'intake' ? 'booking' : 'message', check = doubtful ? ' to check' : ''
   const reading = READINGS.find((r) => r === row.reading) // the sender can type anything here, so only our own names are repeated
   const sent = await Promise.all([
-    slack(`New ${what}${check} on TheNyala. <${ADMIN_PAGE}|Open the admin page> to read it${doubtful ? ', under Held' : ''}.`),
+    slack(`New ${what}${check} on TheNyala. <${ADMIN_PAGE}|Open the admin page> to read it${doubtful ? ', under Held' : ''}.${notCopied ? ' It isn’t in GoHighLevel yet; the website will try again.' : ''}`),
     mail(`New ${what}${check} on TheNyala${reading ? `: ${reading}` : ''}`, [
       `A new ${what} has arrived${reading ? ` for a ${reading}` : ''}.${row.pay_reference ? ' The client gave a payment reference number to check.' : ''}`,
       ...(doubtful ? ['', 'The website wasn’t sure that a person sent it, so it is under Held. If it is a real client, press “It’s a real client” there.'] : []),
+      ...(notCopied ? ['', 'It couldn’t be copied to GoHighLevel yet. The website will try again by itself; until then, it is on the admin page.'] : []),
       '', 'Read it and reply on the admin page:', ADMIN_PAGE, '', 'To keep clients’ details private, they are not in this email. Please don’t reply to it.',
     ]),
   ])

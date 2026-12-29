@@ -29,7 +29,8 @@ export async function startLocal({ origins = 'http://localhost:8080' } = {}) {
         return json(rows[0]?.v);
       }
       if (init?.method === 'PATCH') { await as('service_role', `update public.${name} set notified_at = $1 where id = $2`, [body.notified_at, searchParams.get('id').slice(3)]); return json(null); }
-      return json((await as('service_role', `select * from public.${name}`)).rows);
+      const by = [...searchParams].filter(([k, v]) => /^[a-z_]+$/.test(k) && v.startsWith('eq.')); // column=eq.value, and nothing cleverer
+      return json((await as('service_role', `select * from public.${name}${by.length ? ' where ' + by.map(([k], i) => `${k}::text = $${i + 1}`).join(' and ') : ''}`, by.map(([, v]) => v.slice(3)))).rows);
     } catch (e) { return json({ code: e.code, message: e.message }, 400); }
   }
   const env = { SUPABASE_URL: 'http://db.local', SUPABASE_SERVICE_ROLE_KEY: 'eyJlocal-only', NYALA_ORIGINS: origins }, functions = {};
